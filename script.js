@@ -100,10 +100,13 @@ document.getElementById("checkout-btn").addEventListener("click", function () {
     message += `TOTAL: GH₵${total.toFixed(2)}`;
 
     const whatsappNumber = "233544631876";
+const whatsappLink =
+    "https://wa.me/" + whatsappNumber +
+    "?text=" + encodeURIComponent(message);
 
-    window.open(
-        "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message),
-        "_blank"
-    );
+alert("Your order has been prepared successfully! Please continue to WhatsApp to send your order.");
+
+window.open(whatsappLink, "_blank");
+
 }); 
 
