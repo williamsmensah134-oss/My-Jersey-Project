@@ -30,27 +30,72 @@
 
         <div class="products">
 
-            <div class="product">
-            <img src="club.jpeg" alt="Football Club Jersey">    
-                <h3>Football Club Jerseys</h3>
-                <p>From GH₵ 110</p>
-                <button onclick="orderJersey('Football Club Jersey')">Order on WhatsApp</button>
-            </div>
+<!-- FOOTBALL CLUB JERSEYS -->
+<div class="product" data-name="Football Club Jerseys" data-price="110">
+    <img src="club.jpeg" alt="Football Club Jersey">
+    <h3>Football Club Jerseys</h3>
+    <p>GH₵110</p>
 
-            <div class="product">
-                <img src="national.jpeg"alt="National Team Jersey">
-                <h3>National Team Jerseys</h3>
-                <p>From GH₵ 100</p>
-                <button onclick="orderJersey('National Team Jersey')">Order on WhatsApp</button>
-            </div>
+    <label>Choose Size:</label>
+    <select class="jersey-size">
+        <option value="S">Small</option>
+        <option value="M">Medium</option>
+        <option value="L">Large</option>
+        <option value="XL">Extra Large</option>
+        <option value="XXL">XXL</option>
+    </select>
 
-            <div class="product">
-                <img src="retro.jpeg"alt="Retro Vintage Jersey">
-                <h3>Retro / Vintage Jerseys</h3>
-                <p>From GH₵ 150</p>
-                <button onclick="orderJersey('Retro Vintage Jersey')">Order on WhatsApp</button>
-            </div>
+    <input class="custom-name" placeholder="Custom Name (Optional)">
+    <input class="custom-number" placeholder="Number (Optional)" type="number">
+    <input class="quantity" type="number" min="1" value="1">
 
+    <button onclick="addToCart(this)">ADD TO CART</button>
+</div>
+
+<!-- NATIONAL TEAM JERSEYS -->
+<div class="product" data-name="National Team Jerseys" data-price="100">
+    <img src="national.jpeg" alt="National Team Jersey">
+    <h3>National Team Jerseys</h3>
+    <p>GH₵100</p>
+
+    <label>Choose Size:</label>
+    <select class="jersey-size">
+        <option value="S">Small</option>
+        <option value="M">Medium</option>
+        <option value="L">Large</option>
+        <option value="XL">Extra Large</option>
+        <option value="XXL">XXL</option>
+    </select>
+
+    <input class="custom-name" placeholder="Custom Name (Optional)">
+    <input class="custom-number" placeholder="Number (Optional)" type="number">
+    <input class="quantity" type="number" min="1" value="1">
+
+    <button onclick="addToCart(this)">ADD TO CART</button>
+</div>
+
+<!-- RETRO JERSEYS -->
+<div class="product" data-name="Retro / Vintage Jerseys" data-price="150">
+    <img src="retro.jpeg" alt="Retro Vintage Jersey">
+    <h3>Retro / Vintage Jerseys</h3>
+    <p>GH₵150</p>
+
+    <label>Choose Size:</label>
+    <select class="jersey-size">
+        <option value="S">Small</option>
+        <option value="M">Medium</option>
+        <option value="L">Large</option>
+        <option value="XL">Extra Large</option>
+        <option value="XXL">XXL</option>
+    </select>
+
+    <input class="custom-name" placeholder="Custom Name (Optional)">
+    <input class="custom-number" placeholder="Number (Optional)" type="number">
+    <input class="quantity" type="number" min="1" value="1">
+
+    <button onclick="addToCart(this)">ADD TO CART</button>
+</div>
+ </div>
     </section>
 
     <section class="about" id="about">
