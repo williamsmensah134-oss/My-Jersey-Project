@@ -152,4 +152,14 @@ footer {
     .products {
         grid-template-columns: 1fr;
     }
+   /* HOVER EFFECT FOR JERSEY PRODUCTS */
+.product {
+    transition: all 0.3s ease;
+    cursor: pointer;
 }
+
+.product:hover {
+    transform: translateY(-8px);
+    border: 2px solid gold;
+    box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+} 
