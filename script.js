@@ -107,6 +107,9 @@ const whatsappLink =
 alert("Your order has been prepared successfully! Please continue to WhatsApp to send your order.");
 
 window.open(whatsappLink, "_blank");
+   const notification = document.getElementById("order-notification");
+
+notification.style.display = "block"; 
 
 }); 
 
