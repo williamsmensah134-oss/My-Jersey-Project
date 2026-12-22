@@ -185,6 +185,16 @@ footer {
 /* MAKE TYPED INPUT TEXT BOLD */
 .product input {
     font-weight: bold;
+/* ALIGN INPUT FIELDS IN A STRAIGHT LINE */
+.product input,
+.product select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 10px 0;
+    padding: 12px;
+    text-align: left;
 }
+
 
  
