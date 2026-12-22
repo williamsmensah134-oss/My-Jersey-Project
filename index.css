@@ -220,8 +220,41 @@ footer {
     transform: translateY(-8px);
     border: 2px solid gold;
     box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
-
+/* SMOOTH PAGE SCROLLING */
+html {
+    scroll-behavior: smooth;
 }
+
+/* BUTTON CLICK ANIMATION */
+button {
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.92);
+    background-color: gold;
+    color: black;
+}
+
+/* JERSEY CARD CLICK ANIMATION */
+.product {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product:active {
+    transform: scale(0.97);
+}
+
+/* NAVIGATION CLICK EFFECT */
+nav a {
+    transition: color 0.3s ease;
+}
+
+nav a:active {
+    color: gold;
+}
+
 
 
  
