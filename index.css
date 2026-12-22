@@ -154,12 +154,12 @@ footer {
     }
    /* HOVER EFFECT FOR JERSEY PRODUCTS */
 .product {
-    transition: all 0.3s ease;
+    transition: all 0.10s ease;
     cursor: pointer;
 }
 
 .product:hover {
     transform: translateY(-8px);
-    border: 2px solid gold;
+    border: 2px solid blue;
     box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
 } 
