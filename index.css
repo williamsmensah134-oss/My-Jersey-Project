@@ -162,4 +162,25 @@ footer {
     transform: translateY(-8px);
     border: 2px solid blue;
     box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
-} 
+/* HOVER AND FOCUS EFFECT FOR INPUTS */
+.product input,
+.product select {
+    border: 1px solid #ccc;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+/* When mouse points at the input */
+.product input:hover,
+.product select:hover {
+    border: 1px solid gold;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+/* When customer clicks inside the input */
+.product input:focus,
+.product select:focus {
+    border: 2px solid gold;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+ 
