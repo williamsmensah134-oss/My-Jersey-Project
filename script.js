@@ -12,4 +12,107 @@ function orderJersey(productName) {
         "?text=" + encodeURIComponent(message);
 
     window.open(whatsappURL, "_blank");
+    
+   // PATHY JERSEY HUB SHOPPING CART
+
+let cart = [];
+
+function addToCart(button) {
+    const product = button.closest(".product");
+
+    const name = product.dataset.name;
+    const price = Number(product.dataset.price);
+    const size = product.querySelector(".jersey-size").value;
+    const customName = product.querySelector(".custom-name").value;
+    const customNumber = product.querySelector(".custom-number").value;
+    const quantity = Number(product.querySelector(".quantity").value);
+
+    if (!quantity || quantity < 1) {
+        alert("Please enter a valid quantity.");
+        return;
+    }
+
+    cart.push({
+        name,
+        price,
+        size,
+        customName,
+        customNumber,
+        quantity
+    });
+
+    updateCart();
+
+    alert("Jersey added to your cart!");
+}
+
+function updateCart() {
+    const cartItems = document.getElementById("cart-items");
+    const totalDisplay = document.getElementById("cart-total");
+
+    let total = 0;
+
+    cartItems.innerHTML = "";
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = "<p>Your cart is currently empty.</p>";
+    }
+
+    cart.forEach((item, index) => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        cartItems.innerHTML += `
+            <div class="cart-item">
+                <h4>${item.name}</h4>
+                <p>Size: ${item.size}</p>
+                <p>Custom Name: ${item.customName || "None"}</p>
+                <p>Number: ${item.customNumber || "None"}</p>
+                <p>Quantity: ${item.quantity}</p>
+                <p>Subtotal: GH₵${subtotal.toFixed(2)}</p>
+                <button onclick="removeFromCart(${index})">
+                    Remove
+                </button>
+            </div>
+        `;
+    });
+
+    totalDisplay.textContent = total.toFixed(2);
+}
+
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCart();
+}
+
+document.getElementById("checkout-btn").addEventListener("click", function () {
+    if (cart.length === 0) {
+        alert("Your shopping cart is empty!");
+        return;
+    }
+
+    let message = "Hello Pathy Jersey Hub! I want to order:\n\n";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        message += `${index + 1}. ${item.name}\n`;
+        message += `Size: ${item.size}\n`;
+        message += `Name: ${item.customName || "None"}\n`;
+        message += `Number: ${item.customNumber || "None"}\n`;
+        message += `Quantity: ${item.quantity}\n`;
+        message += `Price: GH₵${subtotal.toFixed(2)}\n\n`;
+    });
+
+    message += `TOTAL: GH₵${total.toFixed(2)}`;
+
+    const whatsappNumber = "233544631876";
+
+    window.open(
+        "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message),
+        "_blank"
+    );
+}); 
 }
