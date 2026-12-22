@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Pathy Jersey Hub</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101010;
+            color: white;
+            padding: 25px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #d4af37;
+            padding-bottom: 20px;
+        }
+
+        h1, h2 {
+            color: #d4af37;
+        }
+
+        button {
+            background: #d4af37;
+            color: black;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .dashboard-card {
+            background: #202020;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 1px solid #444;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>PATHY JERSEY HUB</h2>
+    <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+    <h1 id="welcome">Loading dashboard...</h1>
+
+    <section id="adminPanel" class="dashboard-card hidden">
+        <h2>Administrator Dashboard</h2>
+        <p>Welcome to your store management area.</p>
+        <ul>
+            <li>Manage jersey products</li>
+            <li>View customer orders</li>
+            <li>Manage customers</li>
+        </ul>
+    </section>
+
+    <section id="customerPanel" class="dashboard-card hidden">
+        <h2>Customer Dashboard</h2>
+        <p>Welcome to your Pathy Jersey Hub account.</p>
+        <p>You can shop for your favourite football jerseys.</p>
+        <button onclick="location.href='index.html'">
+            Start Shopping
+        </button>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+async function loadDashboard() {
+
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        location.replace("login.html");
+        return;
+    }
+
+    const user = sessionData.session.user;
+
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (error || !profile) {
+        document.getElementById("welcome").textContent =
+            "Unable to load your profile. Please try again.";
+        return;
+    }
+
+    document.getElementById("welcome").textContent =
+        "Welcome, " + profile.full_name + "!";
+
+    if (profile.role === "admin") {
+        document.getElementById("adminPanel")
+            .classList.remove("hidden");
+    } else {
+        document.getElementById("customerPanel")
+            .classList.remove("hidden");
+    }
+}
+
+document.getElementById("logoutBtn").addEventListener(
+    "click", async function () {
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert("Logout failed. Please try again.");
+            return;
+        }
+
+        location.replace("login.html");
+    }
+);
+
+loadDashboard();
+</script>
+
+</body>
+</html>
