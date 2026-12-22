@@ -99,11 +99,9 @@ authForm.addEventListener("submit", async function (event) {
 
             if (error) throw error;
 
-            message.textContent =
-                "Login successful! Welcome to Pathy Jersey Hub.";
+           message.textContent = "Login successful!";
 
-            // We will add the customer and admin dashboards next.
-
+window.location.href = "dashboard.html";
         }
 
     } catch (error) {
