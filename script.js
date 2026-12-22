@@ -107,6 +107,9 @@ const whatsappLink =
 alert("Your order has been prepared successfully! Please continue to WhatsApp to send your order.");
 
 window.open(whatsappLink, "_blank");
+    // CLEAR CART AFTER CHECKOUT
+cart = [];
+updateCart();
    const notification = document.getElementById("order-notification");
 
 notification.style.display = "block"; 
