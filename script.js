@@ -102,4 +102,4 @@ document.getElementById("checkout-btn").addEventListener("click", function () {
         "_blank"
     );
 }); 
-}
+
