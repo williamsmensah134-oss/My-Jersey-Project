@@ -280,26 +280,7 @@ nav a:active {
         opacity: 1;
         transform: translateY(0);
     }
-<!-- Paste above your About section -->
-<section id="how-to-order">
-  <h2>How to order</h2>
-  <ol>
-    <li><strong>Pick your jersey</strong><span>Club, national team or retro.</span></li>
-    <li><strong>Choose your size</strong><span>Small to XXL, then add to cart.</span></li>
-    <li><strong>Send it on WhatsApp</strong><span>Tap checkout and confirm your order with us.</span></li>
-  </ol>
-</section>
 
-<style>
-  #how-to-order { padding: 48px 20px; max-width: 900px; margin: auto; text-align: center; }
-  #how-to-order ol {
-    list-style: none; padding: 0; counter-reset: step;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;
-  }
-  #how-to-order li { counter-increment: step; border-top: 3px solid currentColor; padding-top: 16px; }
-  #how-to-order li::before { content: counter(step); display: block; font-size: 2.5rem; font-weight: 800; }
-  #how-to-order strong, #how-to-order span { display: block; margin-top: 6px; }
-</style>
 }
 
 
