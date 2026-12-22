@@ -8,6 +8,7 @@ function addToCart(button) {
     const product = button.closest(".product");
 
     const name = product.dataset.name;
+    const teamName = product.querySelector(".team-name").value;
     const price = Number(product.dataset.price);
     const size = product.querySelector(".jersey-size").value;
     const customName = product.querySelector(".custom-name").value;
@@ -26,6 +27,7 @@ function addToCart(button) {
         customName,
         customNumber,
         quantity
+        teamName
     });
 
     updateCart();
@@ -52,6 +54,7 @@ function updateCart() {
         cartItems.innerHTML += `
             <div class="cart-item">
                 <h4>${item.name}</h4>
+                <p>Team/Jersey: ${item.teamName || "Not specified"}</p>
                 <p>Size: ${item.size}</p>
                 <p>Custom Name: ${item.customName || "None"}</p>
                 <p>Number: ${item.customNumber || "None"}</p>
@@ -86,6 +89,7 @@ document.getElementById("checkout-btn").addEventListener("click", function () {
         total += subtotal;
 
         message += `${index + 1}. ${item.name}\n`;
+        message += `Team/Jersey: ${item.teamName || "Not specified"}\n`;
         message += `Size: ${item.size}\n`;
         message += `Name: ${item.customName || "None"}\n`;
         message += `Number: ${item.customNumber || "None"}\n`;
