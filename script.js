@@ -26,7 +26,7 @@ function addToCart(button) {
         size,
         customName,
         customNumber,
-        quantity
+        quantity,
         teamName
     });
 
