@@ -15,12 +15,12 @@
         <nav>
             <a href="#home">Home</a>
             <a href="#shop">Shop</a>
+            <a href="#categories">Categories</a>
             <a href="#about">About</a>
             <a href="login.html" class="login-btn">Login</a>
             <a href="my-orders.html" class="login-btn">My Orders</a>
         </nav>
     </header>
-
 
     <!-- HERO SECTION -->
     <section class="hero" id="home">
@@ -29,6 +29,28 @@
         <a href="#shop" class="btn">SHOP NOW</a>
     </section>
 
+    <!-- JERSEY CATEGORIES -->
+    <section class="categories" id="categories">
+        <h2>SHOP BY CATEGORY</h2>
+
+        <div class="category-buttons">
+            <button class="category-btn active" data-category="All">
+                ALL JERSEYS
+            </button>
+
+            <button class="category-btn" data-category="Club Jersey">
+                CLUB JERSEYS
+            </button>
+
+            <button class="category-btn" data-category="National Team">
+                NATIONAL TEAM
+            </button>
+
+            <button class="category-btn" data-category="Retro/Vintage">
+                RETRO / VINTAGE
+            </button>
+        </div>
+    </section>
 
     <!-- SHOP SECTION -->
     <section class="shop" id="shop">
@@ -39,7 +61,6 @@
         </div>
     </section>
 
-
     <!-- ABOUT SECTION -->
     <section class="about" id="about">
         <h2>ABOUT PATHY JERSEY HUB</h2>
@@ -48,7 +69,6 @@
             Find your favourite club, national team and retro jerseys here.
         </p>
     </section>
-
 
     <!-- SHOPPING CART -->
     <section class="cart-section" id="cart">
@@ -68,7 +88,6 @@
             CHECKOUT
         </button>
     </section>
-
 
     <!-- CUSTOMER CHECKOUT FORM -->
     <section class="checkout-section" id="checkout-form" style="display: none;">
@@ -116,7 +135,6 @@
         </form>
     </section>
 
-
     <!-- FOOTER -->
     <footer id="contact">
         <h2>PATHY JERSEY HUB</h2>
@@ -124,7 +142,6 @@
         <p>Contact us on WhatsApp to place your order.</p>
         <p>© 2026 Pathy Jersey Hub</p>
     </footer>
-
 
     <!-- SUPABASE LIBRARY -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
