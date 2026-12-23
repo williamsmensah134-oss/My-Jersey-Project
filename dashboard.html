@@ -406,7 +406,81 @@ document.getElementById("logoutBtn").addEventListener("click", async function() 
 
     location.replace("login.html");
 });
+// ORDER MANAGEMENT
 
+const orderList = document.getElementById("orderList");
+
+async function loadOrders() {
+    orderList.textContent = "Loading orders...";
+
+    const { data, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        orderList.textContent = "Unable to load orders: " + error.message;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        orderList.textContent = "No customer orders yet.";
+        return;
+    }
+
+    orderList.innerHTML = data.map(order => `
+        <div class="product">
+            <h3>Order #${escapeHTML(order.id)}</h3>
+            <p>Customer: ${escapeHTML(order.customer_name)}</p>
+            <p>Phone: ${escapeHTML(order.phone)}</p>
+            <p>Address: ${escapeHTML(order.delivery_address)}</p>
+            <p>Total: GH₵${Number(order.total).toFixed(2)}</p>
+
+            <h4>Items Ordered</h4>
+            <ul>
+                ${(order.items || []).map(item => `
+                    <li>${escapeHTML(item.name)}
+                    - Size: ${escapeHTML(item.size)}
+                    - Quantity: ${escapeHTML(item.quantity)}</li>
+                `).join("")}
+            </ul>
+
+            <label>Order Status</label>
+            <select class="order-status">
+                ${["pending", "confirmed", "processing", "delivered", "cancelled"]
+                    .map(status => `
+                        <option value="${status}"
+                            ${order.status === status ? "selected" : ""}>
+                            ${status}
+                        </option>
+                    `).join("")}
+            </select>
+
+            <button type="button" data-update-order="${escapeHTML(order.id)}">
+                Update Status
+            </button>
+        </div>
+    `).join("");
+}
+
+orderList.addEventListener("click", async function(event) {
+    const orderId = event.target.dataset.updateOrder;
+
+    if (!orderId) return;
+
+    const select = event.target.previousElementSibling;
+    const { error } = await supabaseClient
+        .from("orders")
+        .update({ status: select.value })
+        .eq("id", orderId);
+
+    if (error) {
+        alert("Update failed: " + error.message);
+    } else {
+        alert("Order status updated!");
+        loadOrders();
+    }
+});
 loadDashboard();
 </script>
 
