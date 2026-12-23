@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Confirmation - Pathy Jersey Hub</title>
+
+    <style>
+        body {
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: #1c1c1c;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #16a34a;
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Pathy Jersey Hub</h2>
+
+        <p id="payment-message">
+            Checking your payment. Please wait...
+        </p>
+
+        <a href="index.html">Return to Shop</a>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script>
+
+        async function confirmPayment() {
+
+            const message =
+                document.getElementById("payment-message");
+
+            try {
+
+                const params =
+                    new URLSearchParams(window.location.search);
+
+                const reference = params.get("reference");
+
+                if (!reference) {
+                    throw new Error("Payment reference not found.");
+                }
+
+                const { data: { session }, error: authError } =
+                    await supabaseClient.auth.getSession();
+
+                if (authError) throw authError;
+
+                if (!session) {
+                    throw new Error(
+                        "Please log in again to confirm your payment."
+                    );
+                }
+
+                message.textContent =
+                    "Verifying payment with Paystack...";
+
+                const { data, error } =
+                    await supabaseClient.functions.invoke(
+                        "verify-payment",
+                        {
+                            body: {
+                                reference: reference
+                            }
+                        }
+                    );
+
+                if (error) throw error;
+
+                if (!data || !data.success) {
+                    throw new Error(
+                        data?.message || "Payment could not be confirmed."
+                    );
+                }
+
+                message.textContent =
+                    "Payment successful! Your order has been confirmed.";
+
+            } catch (error) {
+
+                console.error("Payment verification error:", error);
+
+                message.textContent =
+                    "Payment confirmation issue: " + error.message;
+
+            }
+
+        }
+
+        confirmPayment();
+
+    </script>
+
+</body>
+</html>
