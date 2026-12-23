@@ -1,4 +1,9 @@
-// LOAD JERSEYS FROM SUPABASE
+// PATHY JERSEY HUB
+
+let cart = [];
+
+
+// 1. LOAD PRODUCTS FROM SUPABASE
 
 async function loadProducts() {
     const container = document.getElementById("products-container");
@@ -12,8 +17,8 @@ async function loadProducts() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        console.error("Product loading error:", error);
-        container.innerHTML = "<p>Unable to load jerseys. Please try again.</p>";
+        console.error(error);
+        container.innerHTML = "<p>Unable to load jerseys.</p>";
         return;
     }
 
@@ -26,8 +31,8 @@ async function loadProducts() {
 
     products.forEach(product => {
         const card = document.createElement("div");
-
         card.className = "product";
+
         card.dataset.name = product.name;
         card.dataset.price = product.price;
 
@@ -44,12 +49,9 @@ async function loadProducts() {
         const description = document.createElement("p");
         description.textContent = product.description || "";
 
-        card.appendChild(image);
-        card.appendChild(heading);
-        card.appendChild(price);
-        card.appendChild(description);
+        card.append(image, heading, price, description);
 
-        card.innerHTML += `
+        card.insertAdjacentHTML("beforeend", `
             <label>Choose Size:</label>
             <select class="jersey-size">
                 <option value="S">Small</option>
@@ -62,35 +64,38 @@ async function loadProducts() {
             <input class="custom-name" placeholder="Customer Name">
             <input class="custom-number" placeholder="Phone Number" type="number">
             <input class="quantity" type="number" min="1" value="1">
-            <input class="team-name" type="text"
-                placeholder="Enter Team/Jersey Name"
-                value="${product.team_name || ""}">
+            <input class="team-name" type="text" placeholder="Enter Team/Jersey Name">
 
-            <button onclick="addToCart(this)">ADD TO CART</button>
-        `;
+            <button type="button" class="add-cart-btn">
+                ADD TO CART
+            </button>
+        `);
+
+        card.querySelector(".team-name").value =
+            product.team_name || "";
+
+        card.querySelector(".add-cart-btn")
+            .addEventListener("click", function () {
+                addToCart(this);
+            });
 
         container.appendChild(card);
     });
 }
 
-// Load products when the page opens
-document.addEventListener("DOMContentLoaded", loadProducts);
-    
- 
-// PATHY JERSEY HUB SHOPPING CART
 
-let cart = [];
+// 2. ADD JERSEY TO CART
 
 function addToCart(button) {
     const product = button.closest(".product");
 
     const name = product.dataset.name;
-    const teamName = product.querySelector(".team-name").value;
     const price = Number(product.dataset.price);
     const size = product.querySelector(".jersey-size").value;
     const customName = product.querySelector(".custom-name").value;
     const customNumber = product.querySelector(".custom-number").value;
     const quantity = Number(product.querySelector(".quantity").value);
+    const teamName = product.querySelector(".team-name").value;
 
     if (!quantity || quantity < 1) {
         alert("Please enter a valid quantity.");
@@ -112,6 +117,9 @@ function addToCart(button) {
     alert("Jersey added to your cart!");
 }
 
+
+// 3. UPDATE SHOPPING CART
+
 function updateCart() {
     const cartItems = document.getElementById("cart-items");
     const totalDisplay = document.getElementById("cart-total");
@@ -128,139 +136,147 @@ function updateCart() {
         const subtotal = item.price * item.quantity;
         total += subtotal;
 
-        cartItems.innerHTML += `
-            <div class="cart-item">
-                <h4>${item.name}</h4>
-                <p>Team/Jersey: ${item.teamName || "Not specified"}</p>
-                <p>Size: ${item.size}</p>
-                <p>Custom Name: ${item.customName || "None"}</p>
-                <p>Number: ${item.customNumber || "None"}</p>
-                <p>Quantity: ${item.quantity}</p>
-                <p>Subtotal: GH₵${subtotal.toFixed(2)}</p>
-                <button onclick="removeFromCart(${index})">
-                    Remove
-                </button>
-            </div>
-        `;
+        const cartItem = document.createElement("div");
+        cartItem.className = "cart-item";
+
+        const heading = document.createElement("h4");
+        heading.textContent = item.name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            `Team/Jersey: ${item.teamName || "Not specified"} | ` +
+            `Size: ${item.size} | ` +
+            `Name: ${item.customName || "None"} | ` +
+            `Number: ${item.customNumber || "None"} | ` +
+            `Quantity: ${item.quantity} | ` +
+            `Subtotal: GH₵${subtotal.toFixed(2)}`;
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "Remove";
+        removeButton.type = "button";
+        removeButton.addEventListener("click", () => {
+            removeFromCart(index);
+        });
+
+        cartItem.append(heading, details, removeButton);
+        cartItems.appendChild(cartItem);
     });
 
     totalDisplay.textContent = total.toFixed(2);
 }
+
+
+// 4. REMOVE JERSEY FROM CART
 
 function removeFromCart(index) {
     cart.splice(index, 1);
     updateCart();
 }
 
-// OPEN CUSTOMER CHECKOUT
-document.getElementById("checkout-btn").addEventListener("click", function () {
-    if (cart.length === 0) {
-        alert("Your shopping cart is empty!");
-        return;
-    }
 
-    const checkoutForm = document.getElementById("checkout-form");
+// 5. CHECKOUT
 
-    checkoutForm.style.display = "block";
-    checkoutForm.scrollIntoView({ behavior: "smooth" });
+function setupCheckout() {
+
+    document.getElementById("checkout-btn")
+        .addEventListener("click", function () {
+
+            if (cart.length === 0) {
+                alert("Your shopping cart is empty!");
+                return;
+            }
+
+            const checkoutForm =
+                document.getElementById("checkout-form");
+
+            checkoutForm.style.display = "block";
+            checkoutForm.scrollIntoView({ behavior: "smooth" });
+        });
+
+
+    // SUBMIT ORDER
+
+    document.getElementById("customer-order-form")
+        .addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            if (cart.length === 0) {
+                alert("Your shopping cart is empty!");
+                return;
+            }
+
+            const customerName =
+                document.getElementById("customer-name").value.trim();
+
+            const phone =
+                document.getElementById("customer-phone").value.trim();
+
+            const email =
+                document.getElementById("customer-email").value.trim();
+
+            const address =
+                document.getElementById("delivery-address").value.trim();
+
+            const submitButton =
+                document.getElementById("place-order-btn");
+
+            const message =
+                document.getElementById("checkout-message");
+
+            const total = cart.reduce(
+                (sum, item) => sum + item.price * item.quantity,
+                0
+            );
+
+            submitButton.disabled = true;
+            message.textContent = "Submitting your order...";
+
+            try {
+                const { error } = await supabaseClient
+                    .from("orders")
+                    .insert([{
+                        customer_name: customerName,
+                        phone: phone,
+                        email: email || null,
+                        delivery_address: address,
+                        items: cart,
+                        total: total,
+                        status: "pending"
+                    }]);
+
+                if (error) throw error;
+
+                message.textContent =
+                    "Your order has been submitted successfully!";
+
+                cart = [];
+                updateCart();
+                this.reset();
+
+                setTimeout(() => {
+                    document.getElementById("checkout-form")
+                        .style.display = "none";
+                    message.textContent = "";
+                }, 4000);
+
+            } catch (error) {
+                console.error("Order submission error:", error);
+
+                message.textContent =
+                    "Order error: " + error.message;
+
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+}
+
+
+// 6. START WEBSITE
+
+document.addEventListener("DOMContentLoaded", function () {
+    updateCart();
+    setupCheckout();
+    loadProducts();
 });
-
-
-// SUBMIT CUSTOMER ORDER TO SUPABASE
-document.getElementById("customer-order-form").addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    if (cart.length === 0) {
-        alert("Your shopping cart is empty!");
-        return;
-    }
-
-    const customerName = document.getElementById("customer-name").value.trim();
-    const phone = document.getElementById("customer-phone").value.trim();
-    const email = document.getElementById("customer-email").value.trim();
-    const address = document.getElementById("delivery-address").value.trim();
-
-    const submitButton = document.getElementById("place-order-btn");
-    const message = document.getElementById("checkout-message");
-
-    const total = cart.reduce((sum, item) => {
-        return sum + (item.price * item.quantity);
-    }, 0);
-
-    submitButton.disabled = true;
-    message.textContent = "Submitting your order...";
-
-    try {
-        const { error } = await supabaseClient
-            .from("orders")
-            .insert([{
-                customer_name: customerName,
-                phone: phone,
-                email: email || null,
-                delivery_address: address,
-                items: cart,
-                total: total,
-                status: "pending"
-            }]);
-
-        if (error) throw error;
-
-        message.textContent = "Your order has been submitted successfully!";
-
-        cart = [];
-        updateCart();
-
-        this.reset();
-
-        setTimeout(() => {
-            document.getElementById("checkout-form").style.display = "none";
-            message.textContent = "";
-        }, 4000);
-
-    } catch (error) {
-        console.error("Order submission error:", error);
-        message.textContent = "Unable to submit your order. Please try again.";
-    } finally {
-        submitButton.disabled = false;
-    }
-});
-if (cart.length === 0) {
-        alert("Your shopping cart is empty!");
-        return;
-    }
-
-    let message = "Hello Pathy Jersey Hub! I want to order:\n\n";
-    let total = 0;
-
-    cart.forEach((item, index) => {
-        const subtotal = item.price * item.quantity;
-        total += subtotal;
-
-        message += `${index + 1}. ${item.name}\n`;
-        message += `Team/Jersey: ${item.teamName || "Not specified"}\n`;
-        message += `Size: ${item.size}\n`;
-        message += `Name: ${item.customName || "None"}\n`;
-        message += `Number: ${item.customNumber || "None"}\n`;
-        message += `Quantity: ${item.quantity}\n`;
-        message += `Price: GH₵${subtotal.toFixed(2)}\n\n`;
-    });
-
-    message += `TOTAL: GH₵${total.toFixed(2)}`;
-
-    const whatsappNumber = "233544631876";
-const whatsappLink =
-    "https://wa.me/" + whatsappNumber +
-    "?text=" + encodeURIComponent(message);
-
-alert("Your order has been prepared successfully! Please continue to WhatsApp to send your order.");
-
-window.open(whatsappLink, "_blank");
-    // CLEAR CART AFTER CHECKOUT
-cart = [];
-updateCart();
-   const notification = document.getElementById("order-notification");
-
-notification.style.display = "block"; 
-
-}); 
-
