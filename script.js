@@ -178,11 +178,28 @@ function removeFromCart(index) {
 
 function setupCheckout() {
 
+    // CHECK LOGIN BEFORE CHECKOUT
+
     document.getElementById("checkout-btn")
-        .addEventListener("click", function () {
+        .addEventListener("click", async function () {
 
             if (cart.length === 0) {
                 alert("Your shopping cart is empty!");
+                return;
+            }
+
+            const { data: { session }, error } =
+                await supabaseClient.auth.getSession();
+
+            if (error) {
+                alert("Unable to verify your login. Please try again.");
+                console.error(error);
+                return;
+            }
+
+            if (!session) {
+                alert("Please log in or create an account before checkout.");
+                window.location.href = "login.html";
                 return;
             }
 
@@ -206,39 +223,56 @@ function setupCheckout() {
                 return;
             }
 
-            const customerName =
-                document.getElementById("customer-name").value.trim();
-
-            const phone =
-                document.getElementById("customer-phone").value.trim();
-
-            const email =
-                document.getElementById("customer-email").value.trim();
-
-            const address =
-                document.getElementById("delivery-address").value.trim();
-
             const submitButton =
                 document.getElementById("place-order-btn");
 
             const message =
                 document.getElementById("checkout-message");
 
-            const total = cart.reduce(
-                (sum, item) => sum + item.price * item.quantity,
-                0
-            );
-
             submitButton.disabled = true;
-            message.textContent = "Submitting your order...";
+            message.textContent = "Checking your login...";
 
             try {
+
+                // VERIFY LOGIN AGAIN BEFORE ORDERING
+
+                const { data: { session }, error: authError } =
+                    await supabaseClient.auth.getSession();
+
+                if (authError) throw authError;
+
+                if (!session) {
+                    alert("Please log in before placing your order.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const customerName =
+                    document.getElementById("customer-name").value.trim();
+
+                const phone =
+                    document.getElementById("customer-phone").value.trim();
+
+                const email =
+                    document.getElementById("customer-email").value.trim();
+
+                const address =
+                    document.getElementById("delivery-address").value.trim();
+
+                const total = cart.reduce(
+                    (sum, item) => sum + item.price * item.quantity,
+                    0
+                );
+
+                message.textContent = "Submitting your order...";
+
                 const { error } = await supabaseClient
                     .from("orders")
                     .insert([{
+                        user_id: session.user.id,
                         customer_name: customerName,
                         phone: phone,
-                        email: email || null,
+                        email: email || session.user.email || null,
                         delivery_address: address,
                         items: cart,
                         total: total,
