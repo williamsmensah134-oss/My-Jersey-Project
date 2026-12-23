@@ -1,6 +1,83 @@
+// LOAD JERSEYS FROM SUPABASE
 
+async function loadProducts() {
+    const container = document.getElementById("products-container");
+
+    container.innerHTML = "<p>Loading jerseys...</p>";
+
+    const { data: products, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Product loading error:", error);
+        container.innerHTML = "<p>Unable to load jerseys. Please try again.</p>";
+        return;
+    }
+
+    if (!products || products.length === 0) {
+        container.innerHTML = "<p>No jerseys available yet.</p>";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    products.forEach(product => {
+        const card = document.createElement("div");
+
+        card.className = "product";
+        card.dataset.name = product.name;
+        card.dataset.price = product.price;
+
+        const image = document.createElement("img");
+        image.src = product.image_url || "club.jpeg";
+        image.alt = product.name;
+
+        const heading = document.createElement("h3");
+        heading.textContent = product.name;
+
+        const price = document.createElement("p");
+        price.textContent = `GH₵${Number(product.price).toFixed(2)}`;
+
+        const description = document.createElement("p");
+        description.textContent = product.description || "";
+
+        card.appendChild(image);
+        card.appendChild(heading);
+        card.appendChild(price);
+        card.appendChild(description);
+
+        card.innerHTML += `
+            <label>Choose Size:</label>
+            <select class="jersey-size">
+                <option value="S">Small</option>
+                <option value="M">Medium</option>
+                <option value="L">Large</option>
+                <option value="XL">Extra Large</option>
+                <option value="XXL">XXL</option>
+            </select>
+
+            <input class="custom-name" placeholder="Customer Name">
+            <input class="custom-number" placeholder="Phone Number" type="number">
+            <input class="quantity" type="number" min="1" value="1">
+            <input class="team-name" type="text"
+                placeholder="Enter Team/Jersey Name"
+                value="${product.team_name || ""}">
+
+            <button onclick="addToCart(this)">ADD TO CART</button>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+// Load products when the page opens
+document.addEventListener("DOMContentLoaded", loadProducts);
     
-   // PATHY JERSEY HUB SHOPPING CART
+ 
+// PATHY JERSEY HUB SHOPPING CART
 
 let cart = [];
 
