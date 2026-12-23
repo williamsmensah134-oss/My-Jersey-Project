@@ -6,7 +6,9 @@
 <title>Pathy Jersey Hub Dashboard</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -25,7 +27,9 @@ header {
     padding-bottom: 15px;
 }
 
-h1, h2 { color: #d4af37; }
+h1, h2 {
+    color: #d4af37;
+}
 
 button {
     background: #d4af37;
@@ -53,6 +57,10 @@ input, select, textarea {
     border-radius: 5px;
 }
 
+input[type="checkbox"] {
+    width: auto;
+}
+
 .dashboard-card {
     background: #202020;
     padding: 20px;
@@ -68,16 +76,41 @@ input, select, textarea {
 }
 
 .product img {
-    width: 120px;
-    max-height: 140px;
+    width: 150px;
+    max-height: 160px;
     object-fit: contain;
+    display: block;
+    margin-bottom: 10px;
 }
 
-.hidden { display: none; }
+#imagePreview {
+    width: 160px;
+    max-height: 180px;
+    object-fit: contain;
+    display: none;
+    margin: 10px 0 15px;
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    padding: 5px;
+}
 
-#message, #orderMessage { color: #d4af37; }
+.hidden {
+    display: none;
+}
 
-.danger { background: #b52b2b; color: white; }
+#message, #orderMessage {
+    color: #d4af37;
+}
+
+.danger {
+    background: #b52b2b;
+    color: white;
+}
+
+hr {
+    border: 1px solid #444;
+    margin: 25px 0;
+}
 
 </style>
 </head>
@@ -90,121 +123,209 @@ input, select, textarea {
 </header>
 
 <main>
-    <h1 id="welcome">Loading dashboard...</h1>
 
-    <!-- ADMIN DASHBOARD -->
-    <section id="adminPanel" class="dashboard-card hidden">
+<h1 id="welcome">Loading dashboard...</h1>
 
-        <h2>Administrator Dashboard</h2>
+<!-- ADMIN DASHBOARD -->
 
-        <!-- PRODUCT MANAGEMENT -->
-        <h3>Product Management</h3>
+<section id="adminPanel" class="dashboard-card hidden">
 
-        <form id="productForm">
+<h2>Administrator Dashboard</h2>
 
-            <label>Jersey Name</label>
-            <input id="productName" required
-                   placeholder="Example: Real Madrid Home Jersey">
+<!-- PRODUCT MANAGEMENT -->
 
-            <label>Category</label>
-            <select id="category" required>
-                <option value="">Select category</option>
-                <option value="Club Jersey">Club Jersey</option>
-                <option value="National Team">National Team</option>
-                <option value="Retro/Vintage">Retro/Vintage</option>
-                <option value="Custom Jersey">Custom Jersey</option>
-            </select>
+<h3>Product Management</h3>
 
-            <label>Team Name</label>
-            <input id="teamName" placeholder="Example: Real Madrid">
+<form id="productForm">
 
-            <label>Price (GH₵)</label>
-            <input id="price" type="number"
-                   min="0" step="0.01" required>
+    <label>Jersey Name</label>
+    <input
+        id="productName"
+        required
+        placeholder="Example: Real Madrid Home Jersey"
+    >
 
-            <label>Image URL</label>
-            <input id="imageUrl" type="url"
-                   placeholder="Paste your jersey image link">
+    <label>Category</label>
 
-            <label>Description</label>
-            <textarea id="description"
-                      placeholder="Describe the jersey"></textarea>
+    <select id="category" required>
+        <option value="">Select category</option>
+        <option value="Club Jersey">Club</option>
+        <option value="National Team">National</option>
+        <option value="Retro/Vintage">Retro</option>
+    </select>
 
-            <label>Available Stock</label>
-            <input id="stock" type="number"
-                   min="0" step="1" required value="1">
+    <label>Preferred Team</label>
+    <input
+        id="teamName"
+        required
+        placeholder="Example: Real Madrid"
+    >
 
-            <label>
-                <input id="isActive" type="checkbox" checked
-                       style="width:auto;">
-                Product available for customers
-            </label>
+    <label>Price (GH₵)</label>
+    <input
+        id="price"
+        type="number"
+        min="0"
+        step="0.01"
+        required
+    >
 
-            <button type="submit" id="saveBtn">
-                Add Product
-            </button>
+    <!-- JERSEY IMAGE UPLOAD -->
 
-            <button type="button" id="cancelEdit" class="hidden">
-                Cancel Editing
-            </button>
+    <label>Upload Jersey Picture</label>
 
-        </form>
+    <input
+        id="jerseyImage"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+    >
 
-        <p id="message"></p>
+    <p style="color:#ccc;font-size:13px;">
+        Choose a picture from your computer.
+        Maximum size: 5MB.
+    </p>
 
-        <hr>
+    <img
+        id="imagePreview"
+        src=""
+        alt="Jersey picture preview"
+    >
 
-        <h2>My Jersey Products</h2>
+    <input type="hidden" id="imageUrl">
 
-        <button type="button" id="refreshBtn">
-            Refresh Products
-        </button>
+    <label>Description</label>
+    <textarea
+        id="description"
+        placeholder="Describe the jersey"
+    ></textarea>
 
-        <div id="productList">Loading products...</div>
+    <label>Available Stock</label>
+    <input
+        id="stock"
+        type="number"
+        min="0"
+        step="1"
+        required
+        value="1"
+    >
 
-        <hr>
+    <label>
+        <input
+            id="isActive"
+            type="checkbox"
+            checked
+        >
+        Product available for customers
+    </label>
 
-        <!-- ORDER MANAGEMENT -->
-        <h2>Order Management</h2>
+    <button type="submit" id="saveBtn">
+        Add Product
+    </button>
 
-        <button type="button" id="refreshOrdersBtn">
-            Refresh Orders
-        </button>
+    <button
+        type="button"
+        id="cancelEdit"
+        class="hidden"
+    >
+        Cancel Editing
+    </button>
 
-        <p id="orderMessage"></p>
+</form>
 
-        <div id="orderList">
-            Orders will appear here.
-        </div>
+<p id="message"></p>
 
-    </section>
+<hr>
 
-    <!-- CUSTOMER DASHBOARD -->
-    <section id="customerPanel" class="dashboard-card hidden">
-        <h2>Customer Dashboard</h2>
-        <p>Welcome to your Pathy Jersey Hub account.</p>
+<h2>My Jersey Products</h2>
 
-        <button onclick="location.href='index.html'">
-            Start Shopping
-        </button>
-    </section>
+<button type="button" id="refreshBtn">
+    Refresh Products
+</button>
+
+<div id="productList">
+    Loading products...
+</div>
+
+<hr>
+
+<!-- ORDER MANAGEMENT -->
+
+<h2>Order Management</h2>
+
+<button type="button" id="refreshOrdersBtn">
+    Refresh Orders
+</button>
+
+<p id="orderMessage"></p>
+
+<div id="orderList">
+    Orders will appear here.
+</div>
+
+</section>
+
+
+<!-- CUSTOMER DASHBOARD -->
+
+<section id="customerPanel" class="dashboard-card hidden">
+
+    <h2>Customer Dashboard</h2>
+
+    <p>Welcome to your Pathy Jersey Hub account.</p>
+
+    <button onclick="location.href='index.html'">
+        Start Shopping
+    </button>
+
+</section>
 
 </main>
 
+
+<!-- SUPABASE CONNECTION -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
 
 <script>
 
 let editingId = null;
 
-const productForm = document.getElementById("productForm");
-const productList = document.getElementById("productList");
-const message = document.getElementById("message");
-const orderList = document.getElementById("orderList");
-const orderMessage = document.getElementById("orderMessage");
+const productForm =
+    document.getElementById("productForm");
+
+const productList =
+    document.getElementById("productList");
+
+const message =
+    document.getElementById("message");
+
+const orderList =
+    document.getElementById("orderList");
+
+const orderMessage =
+    document.getElementById("orderMessage");
+
+const jerseyImage =
+    document.getElementById("jerseyImage");
+
+const imagePreview =
+    document.getElementById("imagePreview");
+
+const imageUrl =
+    document.getElementById("imageUrl");
+
+const saveBtn =
+    document.getElementById("saveBtn");
+
+let previewObjectUrl = null;
+
+
+// ESCAPE HTML
 
 function escapeHTML(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -212,10 +333,118 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
+
 }
 
 
-// 1. LOAD DASHBOARD
+// 1. IMAGE PREVIEW
+
+jerseyImage.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        alert("Please select a JPG, PNG or WEBP picture.");
+
+        this.value = "";
+        return;
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        alert("Picture must not exceed 5MB.");
+
+        this.value = "";
+        return;
+
+    }
+
+    if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+    }
+
+    previewObjectUrl = URL.createObjectURL(file);
+
+    imagePreview.src = previewObjectUrl;
+
+    imagePreview.style.display = "block";
+
+});
+
+
+// 2. UPLOAD IMAGE TO SUPABASE STORAGE
+
+async function uploadJerseyImage() {
+
+    const file = jerseyImage.files[0];
+
+    // Keep existing image if no new image is selected.
+
+    if (!file) {
+        return imageUrl.value || null;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        throw new Error("Invalid image format.");
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        throw new Error("Image must not exceed 5MB.");
+
+    }
+
+    const extensions = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+    };
+
+    const fileName =
+        `${Date.now()}-${crypto.randomUUID()}.${extensions[file.type]}`;
+
+    const { data, error } = await supabaseClient
+        .storage
+        .from("jerseyimages")
+        .upload(fileName, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+        });
+
+    if (error) {
+        throw error;
+    }
+
+    const { data: publicData } = supabaseClient
+        .storage
+        .from("jerseyimages")
+        .getPublicUrl(data.path);
+
+    return publicData.publicUrl;
+
+}
+
+
+// 3. LOAD DASHBOARD
 
 async function loadDashboard() {
 
@@ -223,8 +452,10 @@ async function loadDashboard() {
         await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
+
         location.replace("login.html");
         return;
+
     }
 
     const user = data.session.user;
@@ -237,11 +468,13 @@ async function loadDashboard() {
         .maybeSingle();
 
     if (profileError || !profile) {
+
         document.getElementById("welcome").textContent =
             "Unable to load your profile.";
 
         console.error(profileError);
         return;
+
     }
 
     document.getElementById("welcome").textContent =
@@ -252,7 +485,6 @@ async function loadDashboard() {
         document.getElementById("adminPanel")
             .classList.remove("hidden");
 
-        // LOAD PRODUCTS AND ORDERS
         await loadProducts();
         await loadOrders();
 
@@ -260,11 +492,13 @@ async function loadDashboard() {
 
         document.getElementById("customerPanel")
             .classList.remove("hidden");
+
     }
+
 }
 
 
-// 2. LOAD PRODUCTS
+// 4. LOAD PRODUCTS
 
 async function loadProducts() {
 
@@ -276,84 +510,120 @@ async function loadProducts() {
         .order("created_at", { ascending: false });
 
     if (error) {
+
         productList.textContent =
             "Could not load products: " + error.message;
+
         return;
+
     }
 
     if (!data || data.length === 0) {
+
         productList.textContent = "No products added yet.";
         return;
+
     }
 
     productList.innerHTML = data.map(product => `
+
         <div class="product">
 
             ${product.image_url
                 ? `<img src="${escapeHTML(product.image_url)}"
                         alt="${escapeHTML(product.name)}">`
-                : ""}
+                : "<p>No picture uploaded</p>"}
 
             <h3>${escapeHTML(product.name)}</h3>
 
-            <p>Category: ${escapeHTML(product.category)}</p>
+            <p>Category:
+                ${escapeHTML(product.category)}</p>
 
-            <p>Team: ${escapeHTML(product.team_name || "Not specified")}</p>
+            <p>Team:
+                ${escapeHTML(product.team_name || "Not specified")}</p>
 
-            <p>Price: GH₵${Number(product.price).toFixed(2)}</p>
+            <p>Price:
+                GH₵${Number(product.price).toFixed(2)}</p>
 
-            <p>Stock: ${product.stock}</p>
+            <p>Stock:
+                ${escapeHTML(product.stock)}</p>
 
-            <p>Status: ${product.is_active ? "Available" : "Hidden"}</p>
+            <p>Status:
+                ${product.is_active ? "Available" : "Hidden"}</p>
 
-            <button type="button"
-                    data-edit="${escapeHTML(product.id)}">
+            <button
+                type="button"
+                data-edit="${escapeHTML(product.id)}"
+            >
                 Edit
             </button>
 
-            <button type="button"
-                    class="danger"
-                    data-delete="${escapeHTML(product.id)}">
+            <button
+                type="button"
+                class="danger"
+                data-delete="${escapeHTML(product.id)}"
+            >
                 Delete
             </button>
 
         </div>
+
     `).join("");
+
 }
 
 
-// 3. ADD OR UPDATE PRODUCT
+// 5. ADD OR UPDATE PRODUCT
 
 productForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
     const product = {
+
         name: document.getElementById("productName").value.trim(),
+
         category: document.getElementById("category").value,
+
         team_name: document.getElementById("teamName").value.trim(),
+
         price: Number(document.getElementById("price").value),
-        image_url: document.getElementById("imageUrl").value.trim() || null,
+
         description: document.getElementById("description").value.trim(),
+
         stock: Number(document.getElementById("stock").value),
+
         is_active: document.getElementById("isActive").checked
+
     };
 
-    if (product.price < 0 ||
+    if (
+        !product.name ||
+        !product.category ||
+        !product.team_name ||
+        !Number.isFinite(product.price) ||
+        product.price < 0 ||
         !Number.isInteger(product.stock) ||
-        product.stock < 0) {
+        product.stock < 0
+    ) {
 
         message.textContent =
-            "Enter a valid price and stock quantity.";
+            "Please enter valid product information.";
+
         return;
+
     }
 
-    const saveBtn = document.getElementById("saveBtn");
-
     saveBtn.disabled = true;
-    message.textContent = "Saving product...";
+
+    message.textContent =
+        "Uploading picture and saving product...";
 
     try {
+
+        // UPLOAD OR KEEP EXISTING PICTURE
+
+        product.image_url = await uploadJerseyImage();
 
         let result;
 
@@ -372,7 +642,9 @@ productForm.addEventListener("submit", async function(event) {
 
         }
 
-        if (result.error) throw result.error;
+        if (result.error) {
+            throw result.error;
+        }
 
         message.textContent = editingId
             ? "Product updated successfully!"
@@ -384,22 +656,30 @@ productForm.addEventListener("submit", async function(event) {
 
     } catch (error) {
 
-        message.textContent = "Error: " + error.message;
+        message.textContent =
+            "Error: " + error.message;
+
+        console.error(error);
 
     } finally {
 
         saveBtn.disabled = false;
 
     }
+
 });
 
 
-// 4. EDIT AND DELETE PRODUCTS
+// 6. EDIT AND DELETE PRODUCTS
 
 productList.addEventListener("click", async function(event) {
 
     const editId = event.target.dataset.edit;
+
     const deleteId = event.target.dataset.delete;
+
+
+    // EDIT PRODUCT
 
     if (editId) {
 
@@ -410,28 +690,59 @@ productList.addEventListener("click", async function(event) {
             .single();
 
         if (error) {
+
             message.textContent = error.message;
             return;
+
         }
 
-        document.getElementById("productName").value = data.name;
-        document.getElementById("category").value = data.category;
-        document.getElementById("teamName").value = data.team_name || "";
-        document.getElementById("price").value = data.price;
-        document.getElementById("imageUrl").value = data.image_url || "";
-        document.getElementById("description").value = data.description || "";
-        document.getElementById("stock").value = data.stock;
-        document.getElementById("isActive").checked = data.is_active;
+        document.getElementById("productName").value =
+            data.name;
+
+        document.getElementById("category").value =
+            data.category;
+
+        document.getElementById("teamName").value =
+            data.team_name || "";
+
+        document.getElementById("price").value =
+            data.price;
+
+        document.getElementById("description").value =
+            data.description || "";
+
+        document.getElementById("stock").value =
+            data.stock;
+
+        document.getElementById("isActive").checked =
+            data.is_active;
+
+        // KEEP EXISTING IMAGE
+
+        imageUrl.value = data.image_url || "";
+
+        jerseyImage.value = "";
+
+        imagePreview.src = data.image_url || "";
+
+        imagePreview.style.display =
+            data.image_url ? "block" : "none";
 
         editingId = data.id;
 
-        document.getElementById("saveBtn").textContent = "Update Product";
+        saveBtn.textContent = "Update Product";
 
         document.getElementById("cancelEdit")
             .classList.remove("hidden");
 
-        productForm.scrollIntoView({ behavior: "smooth" });
+        productForm.scrollIntoView({
+            behavior: "smooth"
+        });
+
     }
+
+
+    // DELETE PRODUCT
 
     if (deleteId) {
 
@@ -445,18 +756,25 @@ productList.addEventListener("click", async function(event) {
             .eq("id", deleteId);
 
         if (error) {
-            message.textContent = "Delete failed: " + error.message;
+
+            message.textContent =
+                "Delete failed: " + error.message;
+
             return;
+
         }
 
-        message.textContent = "Product deleted successfully!";
+        message.textContent =
+            "Product deleted successfully!";
 
         await loadProducts();
+
     }
+
 });
 
 
-// 5. RESET PRODUCT FORM
+// 7. RESET PRODUCT FORM
 
 function resetForm() {
 
@@ -464,10 +782,26 @@ function resetForm() {
 
     editingId = null;
 
-    document.getElementById("saveBtn").textContent = "Add Product";
+    imageUrl.value = "";
+
+    jerseyImage.value = "";
+
+    if (previewObjectUrl) {
+
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+
+    }
+
+    imagePreview.src = "";
+
+    imagePreview.style.display = "none";
+
+    saveBtn.textContent = "Add Product";
 
     document.getElementById("cancelEdit")
         .classList.add("hidden");
+
 }
 
 document.getElementById("cancelEdit")
@@ -477,11 +811,12 @@ document.getElementById("refreshBtn")
     .addEventListener("click", loadProducts);
 
 
-// 6. ORDER MANAGEMENT
+// 8. ORDER MANAGEMENT
 
 async function loadOrders() {
 
     orderList.textContent = "Loading orders...";
+
     orderMessage.textContent = "";
 
     const { data, error } = await supabaseClient
@@ -495,13 +830,17 @@ async function loadOrders() {
             "Unable to load orders: " + error.message;
 
         console.error("Order loading error:", error);
+
         return;
+
     }
 
     if (!data || data.length === 0) {
 
         orderList.textContent = "No customer orders yet.";
+
         return;
+
     }
 
     orderList.innerHTML = data.map(order => `
@@ -531,33 +870,45 @@ async function loadOrders() {
             <h4>Items Ordered</h4>
 
             <ul>
+
                 ${(Array.isArray(order.items) ? order.items : []).map(item => `
+
                     <li>
                         ${escapeHTML(item.name)}
                         - Size: ${escapeHTML(item.size)}
                         - Quantity: ${escapeHTML(item.quantity)}
                     </li>
+
                 `).join("")}
+
             </ul>
 
             <label>Order Status</label>
 
-            <select class="order-status"
-                    data-order-id="${escapeHTML(order.id)}">
+            <select
+                class="order-status"
+                data-order-id="${escapeHTML(order.id)}"
+            >
 
                 ${["pending", "confirmed", "processing", "delivered", "cancelled"]
                     .map(status => `
-                        <option value="${status}"
-                            ${order.status === status ? "selected" : ""}>
+
+                        <option
+                            value="${status}"
+                            ${order.status === status ? "selected" : ""}
+                        >
                             ${status.charAt(0).toUpperCase() + status.slice(1)}
                         </option>
+
                     `).join("")}
 
             </select>
 
-            <button type="button"
-                    class="update-order-btn"
-                    data-order-id="${escapeHTML(order.id)}">
+            <button
+                type="button"
+                class="update-order-btn"
+                data-order-id="${escapeHTML(order.id)}"
+            >
                 Update Status
             </button>
 
@@ -567,10 +918,11 @@ async function loadOrders() {
         </div>
 
     `).join("");
+
 }
 
 
-// 7. UPDATE ORDER STATUS
+// 9. UPDATE ORDER STATUS
 
 orderList.addEventListener("click", async function(event) {
 
@@ -589,6 +941,7 @@ orderList.addEventListener("click", async function(event) {
     const newStatus = statusSelect.value;
 
     event.target.disabled = true;
+
     event.target.textContent = "Updating...";
 
     const { error } = await supabaseClient
@@ -611,32 +964,38 @@ orderList.addEventListener("click", async function(event) {
     }
 
     await loadOrders();
+
 });
 
 
-// 8. REFRESH ORDERS
+// 10. REFRESH ORDERS
 
 document.getElementById("refreshOrdersBtn")
     .addEventListener("click", loadOrders);
 
 
-// 9. LOGOUT
+// 11. LOGOUT
 
 document.getElementById("logoutBtn")
     .addEventListener("click", async function() {
 
-        const { error } = await supabaseClient.auth.signOut();
+        const { error } =
+            await supabaseClient.auth.signOut();
 
         if (error) {
+
             alert("Logout failed: " + error.message);
+
             return;
+
         }
 
         location.replace("login.html");
+
     });
 
 
-// 10. START DASHBOARD
+// 12. START DASHBOARD
 
 loadDashboard().catch(error => {
 
