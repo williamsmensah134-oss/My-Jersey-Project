@@ -1,75 +1,120 @@
+/* =================================
+   PATHY JERSEY HUB - NEW DESIGN
+   ROYAL BLUE, WHITE & ELECTRIC CYAN
+================================= */
+
 * {
-    margin: 5;
-    padding: 5;
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
     font-family: Arial, sans-serif;
-    background: #111;
-    color: white;
+    background: #f3f6fc;
+    color: #172b4d;
 }
 
+/* HEADER */
+
 header {
-    background: #000;
-    padding: 25px 8%;
+    background: #173b8f;
+    padding: 22px 6%;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 header h2 {
     color: white;
+    letter-spacing: 1px;
 }
 
 header span {
-    color: #d4af37;
+    color: #00d4ff;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin-left: 20px;
+    font-weight: bold;
+    transition: 0.3s;
 }
 
 nav a:hover {
-    color: #d4af37;
+    color: #00d4ff;
 }
+
+.login-btn {
+    background: #00d4ff;
+    color: #102a43 !important;
+    padding: 11px 18px;
+    border-radius: 6px;
+}
+
+/* HERO SECTION */
 
 .hero {
     text-align: center;
     padding: 120px 20px;
-    background: linear-gradient(135deg, #222, #000);
+    background: linear-gradient(135deg, #173b8f, #071b49);
+    color: white;
 }
 
 .hero h1 {
-    color: #d4af37;
-    font-size: 45px;
+    color: #00d4ff;
+    font-size: 48px;
     margin-bottom: 20px;
 }
 
 .hero p {
     margin-bottom: 30px;
+    font-size: 18px;
 }
 
 .btn {
-    background: #d4af37;
-    color: black;
+    display: inline-block;
+    background: #00d4ff;
+    color: #102a43;
     padding: 15px 30px;
     text-decoration: none;
     font-weight: bold;
-    border-radius: 5px;
+    border-radius: 6px;
+    transition: 0.3s;
 }
 
+.btn:hover {
+    background: white;
+    transform: translateY(-3px);
+}
+
+/* SHOP SECTION */
+
 .shop {
-    padding: 60px 8%;
+    padding: 60px 6%;
     text-align: center;
 }
 
-.shop h2 {
-    color: #d4af37;
+.shop h2,
+.about h2 {
+    color: #173b8f;
     margin-bottom: 35px;
 }
+
+/* PRODUCTS */
 
 .products {
     display: grid;
@@ -78,9 +123,18 @@ nav a:hover {
 }
 
 .product {
-    background: #222;
-    padding: 15px;
-    border-radius: 10px;
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(23, 59, 143, 0.10);
+    transition: 0.3s ease;
+    cursor: pointer;
+}
+
+.product:hover {
+    transform: translateY(-8px);
+    border: 2px solid #00d4ff;
+    box-shadow: 0 8px 22px rgba(23, 59, 143, 0.18);
 }
 
 .product img {
@@ -90,170 +144,135 @@ nav a:hover {
 
 .product h3 {
     margin: 15px 0;
+    color: #173b8f;
 }
 
 .product p {
-    color: #d4af37;
+    color: #087ea4;
     margin-bottom: 15px;
-}
-
-button {
-    background: #d4af37;
-    color: black;
-    padding: 12px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
     font-weight: bold;
 }
 
-button:hover {
-    background: white;
+/* INPUTS */
+
+.product input,
+.product select,
+.checkout-section input,
+.checkout-section textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
 }
+
+.product input:focus,
+.product select:focus,
+.checkout-section input:focus,
+.checkout-section textarea:focus {
+    border: 2px solid #00bde8;
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.2);
+}
+
+/* BUTTONS */
+
+button {
+    background: #173b8f;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #00bde8;
+    color: #102a43;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+/* ABOUT */
 
 .about {
     text-align: center;
-    padding: 60px 20px;
-    background: #222;
+    padding: 65px 20px;
+    background: white;
 }
 
-.about h2 {
-    color: #d4af37;
-    margin-bottom: 20px;
+.about p {
+    line-height: 1.8;
 }
+
+/* SHOPPING CART */
+
+.cart-section {
+    padding: 50px 6%;
+    background: #e6edfa;
+}
+
+.cart-section h2 {
+    color: #173b8f;
+    margin-bottom: 25px;
+}
+
+.cart-item {
+    background: white;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+}
+
+.cart-total {
+    margin: 25px 0;
+    color: #173b8f;
+}
+
+/* CHECKOUT */
+
+.checkout-section {
+    padding: 45px 6%;
+    background: white;
+}
+
+.checkout-section h2 {
+    color: #173b8f;
+    margin-bottom: 25px;
+}
+
+.checkout-section label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.checkout-section textarea {
+    min-height: 100px;
+}
+
+/* FOOTER */
 
 footer {
-    background: black;
+    background: #102a5c;
+    color: white;
     text-align: center;
     padding: 35px;
     line-height: 2;
 }
 
-@media (max-width: 768px) {
-    header {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    nav a {
-        margin: 8px;
-    }
-
-    .products {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .hero h1 {
-        font-size: 32px;
-    }
+footer h2 {
+    color: #00d4ff;
 }
 
-@media (max-width: 450px) {
-    .products {
-        grid-template-columns: 1fr;
-    }
-   /* HOVER EFFECT FOR JERSEY PRODUCTS */
-.product {
-    transition: all 0.10s ease;
-    cursor: pointer;
-}
+/* ORDER NOTIFICATION */
 
-.product:hover {
-    transform: translateY(-8px);
-    border: 2px solid blue;
-    box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
-/* HOVER AND FOCUS EFFECT FOR INPUTS */
-.product input,
-.product select {
-    border: 1px solid #ccc;
-    outline: none;
-    transition: all 0.3s ease;
-}
-
-/* When mouse points at the input */
-.product input:hover,
-.product select:hover {
-    border: 5px solid blue;
-    box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
-}
-
-/* When customer clicks inside the input */
-.product input:focus,
-.product select:focus {
-    border: 2px solid gold;
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-/* MAKE TYPED INPUT TEXT BOLD */
-.product input {
-    font-weight: bold;
-/* ALIGN INPUT FIELDS IN A STRAIGHT LINE */
-.product input,
-.product select {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 10px 0;
-    padding: 12px;
-    text-align: left;
-/* MOBILE PHONE INPUT ALIGNMENT */
-@media screen and (max-width: 600px) {
-    .product {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .product input,
-    .product select {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-        margin: 12px 0;
-        padding: 12px;
-        font-size: 16px;
-    }
-.product {
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.product:hover {
-    transform: translateY(-8px);
-    border: 2px solid gold;
-    box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
-/* SMOOTH PAGE SCROLLING */
-html {
-    scroll-behavior: smooth;
-}
-
-/* BUTTON CLICK ANIMATION */
-button {
-    transition: all 0.2s ease;
-    cursor: pointer;
-}
-
-button:active {
-    transform: scale(0.92);
-    background-color: gold;
-    color: black;
-}
-
-/* JERSEY CARD CLICK ANIMATION */
-.product {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.product:active {
-    transform: scale(0.97);
-}
-
-/* NAVIGATION CLICK EFFECT */
-nav a {
-    transition: color 0.3s ease;
-}
-
-nav a:active {
-    color: gold;
-/* PROFESSIONAL ORDER NOTIFICATION */
 .order-notification {
     display: none;
     background: #e8f8ee;
@@ -263,38 +282,46 @@ nav a:active {
     margin-top: 15px;
     border-radius: 8px;
     font-weight: bold;
-    animation: slideIn 0.5s ease;
 }
 
-.order-notification span {
-    font-size: 20px;
-    margin-right: 8px;
-}
+/* MOBILE RESPONSIVENESS */
 
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
+@media (max-width: 900px) {
+    .products {
+        grid-template-columns: repeat(2, 1fr);
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        text-align: center;
     }
-.login-btn {
-    background: #d4af37;
-    color: black;
-    padding: 10px 20px;
-    border-radius: 5px;
-    text-decoration: none;
-    font-weight: bold;
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+    .products {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 80px 15px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .shop,
+    .cart-section,
+    .checkout-section {
+        padding: 35px 18px;
+    }
 }
-
-.login-btn:hover {
-    background: white;
-    color: black;
-
-}
-
-
-
- 
