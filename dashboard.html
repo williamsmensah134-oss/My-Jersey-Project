@@ -111,6 +111,7 @@ hr {
     border: 1px solid #444;
     margin: 25px 0;
 }
+
 </style>
 </head>
 
@@ -226,6 +227,7 @@ hr {
 
 </section>
 
+
 <!-- CUSTOMER DASHBOARD -->
 
 <section id="customerPanel" class="dashboard-card hidden">
@@ -242,10 +244,12 @@ hr {
 
 </main>
 
+
 <!-- SUPABASE CONNECTION -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
 
 <script>
 
@@ -267,6 +271,7 @@ let previewObjectUrl = null;
 // ESCAPE HTML
 
 function escapeHTML(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -274,6 +279,7 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
+
 }
 
 
@@ -292,15 +298,19 @@ jerseyImage.addEventListener("change", function() {
     ];
 
     if (!allowedTypes.includes(file.type)) {
+
         alert("Please select a JPG, PNG or WEBP picture.");
         this.value = "";
         return;
+
     }
 
     if (file.size > 5 * 1024 * 1024) {
+
         alert("Picture must not exceed 5MB.");
         this.value = "";
         return;
+
     }
 
     if (previewObjectUrl) {
@@ -308,6 +318,7 @@ jerseyImage.addEventListener("change", function() {
     }
 
     previewObjectUrl = URL.createObjectURL(file);
+
     imagePreview.src = previewObjectUrl;
     imagePreview.style.display = "block";
 
@@ -396,6 +407,7 @@ async function loadDashboard() {
 
         console.error(profileError);
         return;
+
     }
 
     document.getElementById("welcome").textContent =
@@ -431,14 +443,19 @@ async function loadProducts() {
         .order("created_at", { ascending: false });
 
     if (error) {
+
         productList.textContent =
             "Could not load products: " + error.message;
+
         return;
+
     }
 
     if (!data || data.length === 0) {
+
         productList.textContent = "No products added yet.";
         return;
+
     }
 
     productList.innerHTML = data.map(product => `
@@ -506,12 +523,16 @@ productForm.addEventListener("submit", async function(event) {
         !Number.isInteger(product.stock) ||
         product.stock < 0
     ) {
+
         message.textContent =
             "Please enter valid product information.";
+
         return;
+
     }
 
     saveBtn.disabled = true;
+
     message.textContent =
         "Uploading picture and saving product...";
 
@@ -577,8 +598,10 @@ productList.addEventListener("click", async function(event) {
             .single();
 
         if (error) {
+
             message.textContent = error.message;
             return;
+
         }
 
         document.getElementById("productName").value = data.name;
@@ -621,12 +644,16 @@ productList.addEventListener("click", async function(event) {
             .eq("id", deleteId);
 
         if (error) {
+
             message.textContent =
                 "Delete failed: " + error.message;
+
             return;
+
         }
 
         message.textContent = "Product deleted successfully!";
+
         await loadProducts();
 
     }
@@ -639,13 +666,16 @@ productList.addEventListener("click", async function(event) {
 function resetForm() {
 
     productForm.reset();
+
     editingId = null;
     imageUrl.value = "";
     jerseyImage.value = "";
 
     if (previewObjectUrl) {
+
         URL.revokeObjectURL(previewObjectUrl);
         previewObjectUrl = null;
+
     }
 
     imagePreview.src = "";
@@ -670,7 +700,6 @@ document.getElementById("refreshBtn")
 async function loadOrders() {
 
     orderList.textContent = "Loading orders...";
-    orderMessage.textContent = "";
 
     const { data, error } = await supabaseClient
         .from("orders")
@@ -683,12 +712,15 @@ async function loadOrders() {
             "Unable to load orders: " + error.message;
 
         console.error("Order loading error:", error);
-        return;
+        return false;
+
     }
 
     if (!data || data.length === 0) {
+
         orderList.textContent = "No customer orders yet.";
-        return;
+        return true;
+
     }
 
     orderList.innerHTML = data.map(order => `
@@ -775,6 +807,8 @@ async function loadOrders() {
 
     `).join("");
 
+    return true;
+
 }
 
 
@@ -815,8 +849,11 @@ orderList.addEventListener("click", async function(event) {
 
             if (error) throw error;
 
-            orderMessage.textContent =
-                "Order status updated successfully!";
+            const refreshed = await loadOrders();
+
+            orderMessage.textContent = refreshed
+                ? "Order status updated successfully!"
+                : "Status updated, but the order list could not refresh.";
 
         } catch (error) {
 
@@ -827,7 +864,6 @@ orderList.addEventListener("click", async function(event) {
 
         }
 
-        await loadOrders();
         return;
 
     }
@@ -850,24 +886,50 @@ orderList.addEventListener("click", async function(event) {
 
         try {
 
-            const { error } = await supabaseClient
+            // Delete the selected order and return its ID.
+
+            const { data, error } = await supabaseClient
                 .from("orders")
                 .delete()
-                .eq("id", orderId);
+                .eq("id", orderId)
+                .select("id");
 
-            if (error) throw error;
+            if (error) {
+                throw error;
+            }
+
+            // Confirm that a record was actually deleted.
+
+            if (!data || data.length === 0) {
+
+                throw new Error(
+                    "Supabase did not delete any order. Check the admin DELETE policy and the order ID."
+                );
+
+            }
+
+            // Refresh the order list.
+
+            const refreshed = await loadOrders();
+
+            if (!refreshed) {
+
+                orderMessage.textContent =
+                    "Order was deleted, but the list could not refresh.";
+
+                return;
+
+            }
 
             orderMessage.textContent =
                 "Order deleted successfully!";
 
-            await loadOrders();
-
         } catch (error) {
 
             orderMessage.textContent =
-                "Unable to delete order: " + error.message;
+                "Delete failed: " + error.message;
 
-            console.error("Delete order error:", error);
+            console.error("Order deletion error:", error);
 
             deleteButton.disabled = false;
             deleteButton.textContent = "Delete Order";
@@ -882,7 +944,15 @@ orderList.addEventListener("click", async function(event) {
 // 10. REFRESH ORDERS
 
 document.getElementById("refreshOrdersBtn")
-    .addEventListener("click", loadOrders);
+    .addEventListener("click", async function() {
+
+        const refreshed = await loadOrders();
+
+        if (refreshed) {
+            orderMessage.textContent = "Orders refreshed successfully!";
+        }
+
+    });
 
 
 // 11. LOGOUT
@@ -894,8 +964,10 @@ document.getElementById("logoutBtn")
             await supabaseClient.auth.signOut();
 
         if (error) {
+
             alert("Logout failed: " + error.message);
             return;
+
         }
 
         location.replace("login.html");
