@@ -152,8 +152,79 @@ function removeFromCart(index) {
     updateCart();
 }
 
+// OPEN CUSTOMER CHECKOUT
 document.getElementById("checkout-btn").addEventListener("click", function () {
     if (cart.length === 0) {
+        alert("Your shopping cart is empty!");
+        return;
+    }
+
+    const checkoutForm = document.getElementById("checkout-form");
+
+    checkoutForm.style.display = "block";
+    checkoutForm.scrollIntoView({ behavior: "smooth" });
+});
+
+
+// SUBMIT CUSTOMER ORDER TO SUPABASE
+document.getElementById("customer-order-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (cart.length === 0) {
+        alert("Your shopping cart is empty!");
+        return;
+    }
+
+    const customerName = document.getElementById("customer-name").value.trim();
+    const phone = document.getElementById("customer-phone").value.trim();
+    const email = document.getElementById("customer-email").value.trim();
+    const address = document.getElementById("delivery-address").value.trim();
+
+    const submitButton = document.getElementById("place-order-btn");
+    const message = document.getElementById("checkout-message");
+
+    const total = cart.reduce((sum, item) => {
+        return sum + (item.price * item.quantity);
+    }, 0);
+
+    submitButton.disabled = true;
+    message.textContent = "Submitting your order...";
+
+    try {
+        const { error } = await supabaseClient
+            .from("orders")
+            .insert([{
+                customer_name: customerName,
+                phone: phone,
+                email: email || null,
+                delivery_address: address,
+                items: cart,
+                total: total,
+                status: "pending"
+            }]);
+
+        if (error) throw error;
+
+        message.textContent = "Your order has been submitted successfully!";
+
+        cart = [];
+        updateCart();
+
+        this.reset();
+
+        setTimeout(() => {
+            document.getElementById("checkout-form").style.display = "none";
+            message.textContent = "";
+        }, 4000);
+
+    } catch (error) {
+        console.error("Order submission error:", error);
+        message.textContent = "Unable to submit your order. Please try again.";
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+if (cart.length === 0) {
         alert("Your shopping cart is empty!");
         return;
     }
