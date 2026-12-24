@@ -29,6 +29,7 @@
 
         p {
             line-height: 1.6;
+            overflow-wrap: anywhere;
         }
 
         a {
@@ -58,11 +59,9 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
     <script src="supabase.js"></script>
 
     <script>
-
         async function confirmPayment() {
 
             const message =
@@ -73,20 +72,28 @@
                 const params =
                     new URLSearchParams(window.location.search);
 
-                const reference = params.get("reference");
+                const reference =
+                    params.get("reference") ||
+                    params.get("trxref");
 
                 if (!reference) {
-                    throw new Error("Payment reference not found.");
+                    throw new Error(
+                        "Payment reference not found."
+                    );
                 }
 
-                const { data: { session }, error: authError } =
-                    await supabaseClient.auth.getSession();
+                const {
+                    data: { session },
+                    error: authError
+                } = await supabaseClient.auth.getSession();
 
-                if (authError) throw authError;
+                if (authError) {
+                    throw authError;
+                }
 
                 if (!session) {
                     throw new Error(
-                        "Please log in again to confirm your payment."
+                        "Please log in again to confirm payment."
                     );
                 }
 
@@ -103,11 +110,39 @@
                         }
                     );
 
-                if (error) throw error;
+                if (error) {
+
+                    let detailedError = error.message;
+
+                    if (error.context) {
+                        try {
+                            const response =
+                                error.context.clone();
+
+                            const errorData =
+                                await response.json();
+
+                            detailedError =
+                                errorData.error ||
+                                errorData.message ||
+                                detailedError;
+
+                        } catch (e) {
+                            console.error(
+                                "Could not read function error:",
+                                e
+                            );
+                        }
+                    }
+
+                    throw new Error(detailedError);
+                }
 
                 if (!data || !data.success) {
                     throw new Error(
-                        data?.message || "Payment could not be confirmed."
+                        data?.error ||
+                        data?.message ||
+                        "Payment could not be confirmed."
                     );
                 }
 
@@ -116,17 +151,19 @@
 
             } catch (error) {
 
-                console.error("Payment verification error:", error);
+                console.error(
+                    "Payment verification error:",
+                    error
+                );
 
                 message.textContent =
-                    "Payment confirmation issue: " + error.message;
+                    "Payment confirmation issue: " +
+                    error.message;
 
             }
-
         }
 
         confirmPayment();
-
     </script>
 
 </body>
