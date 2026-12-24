@@ -11,7 +11,7 @@ let allProducts = [];
 let selectedCategory = "All";
 
 
-// 2. HELPER FUNCTION
+// 2. HELPER FUNCTIONS
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, function (char) {
@@ -55,7 +55,6 @@ function updateLoginButton(session) {
 async function checkLoginStatus() {
 
     try {
-
         const { data, error } =
             await supabaseClient.auth.getSession();
 
@@ -64,10 +63,8 @@ async function checkLoginStatus() {
         updateLoginButton(data.session);
 
     } catch (error) {
-
         console.error("Login status error:", error);
         updateLoginButton(null);
-
     }
 }
 
@@ -83,7 +80,6 @@ function setupAuthentication() {
             updateLoginButton(session);
         }
     );
-
 }
 
 
@@ -112,17 +108,13 @@ async function loadProducts() {
 
         if (error) throw error;
 
-        if (!products || products.length === 0) {
+        allProducts = products || [];
 
-            allProducts = [];
-
+        if (allProducts.length === 0) {
             container.innerHTML =
                 "<p>No jerseys available at the moment.</p>";
-
             return;
         }
-
-        allProducts = products;
 
         displayProducts();
 
@@ -132,9 +124,7 @@ async function loadProducts() {
 
         container.innerHTML =
             "<p>Unable to load jerseys. Please refresh and try again.</p>";
-
     }
-
 }
 
 
@@ -155,19 +145,19 @@ function displayProducts() {
         });
 
     if (products.length === 0) {
-
         container.innerHTML =
             "<p>No jerseys found in this category.</p>";
-
         return;
     }
 
-    container.innerHTML = products.map(function (product, index) {
+    container.innerHTML = products.map(function (product) {
 
         const name = escapeHTML(product.name);
         const description = escapeHTML(product.description || "");
         const teamName = escapeHTML(product.team_name || "");
         const imageURL = escapeHTML(product.image_url || "");
+
+        const originalIndex = allProducts.indexOf(product);
 
         return `
             <div class="product-card">
@@ -232,7 +222,7 @@ function displayProducts() {
                 <button
                     type="button"
                     class="add-to-cart-btn"
-                    data-index="${index}"
+                    data-index="${originalIndex}"
                 >
                     Add to Cart
                 </button>
@@ -242,8 +232,6 @@ function displayProducts() {
 
     }).join("");
 
-    // CONNECT ADD TO CART BUTTONS
-
     container.querySelectorAll(".add-to-cart-btn")
         .forEach(function (button) {
 
@@ -252,7 +240,6 @@ function displayProducts() {
             });
 
         });
-
 }
 
 
@@ -275,7 +262,6 @@ function setupCategories() {
         });
 
     });
-
 }
 
 
@@ -291,11 +277,8 @@ async function addToCart(button) {
         if (error) throw error;
 
         if (!session) {
-
             alert("Please log in before ordering.");
-
             window.location.href = "login.html";
-
             return;
         }
 
@@ -329,16 +312,21 @@ async function addToCart(button) {
             return;
         }
 
-        cart.push({
+        const price = Number(product.price);
 
+        if (!Number.isFinite(price) || price <= 0) {
+            alert("This product has an invalid price.");
+            return;
+        }
+
+        cart.push({
             name: product.name,
-            price: Number(product.price),
+            price: price,
             size: size,
             customName: customName,
             customNumber: customNumber,
             quantity: quantity,
             teamName: teamName
-
         });
 
         updateCart();
@@ -350,9 +338,7 @@ async function addToCart(button) {
         console.error("Add to cart error:", error);
 
         alert("Unable to add jersey to cart. Please try again.");
-
     }
-
 }
 
 
@@ -372,7 +358,8 @@ function updateCart() {
 
         cartItems.innerHTML = "<p>Your cart is empty.</p>";
 
-        cartTotal.textContent = "GH₵ 0.00";
+        // Avoid duplicate GH₵ if the HTML already contains the currency.
+        cartTotal.textContent = "0.00";
 
         return;
     }
@@ -415,8 +402,8 @@ function updateCart() {
 
     }).join("");
 
-    cartTotal.textContent = formatPrice(total);
-
+    // HTML already supplies the GH₵ label.
+    cartTotal.textContent = total.toFixed(2);
 }
 
 
@@ -424,14 +411,52 @@ function updateCart() {
 
 function removeFromCart(index) {
 
+    if (!Number.isInteger(index) || index < 0 || index >= cart.length) {
+        return;
+    }
+
     cart.splice(index, 1);
 
     updateCart();
-
 }
 
 
-// 12. CHECKOUT WITH PAYSTACK
+// 12. READ EDGE FUNCTION ERROR DETAILS
+
+async function getPaymentErrorMessage(error) {
+
+    console.error("Paystack initialization error:", error);
+
+    try {
+
+        if (
+            error &&
+            error.context &&
+            typeof error.context.clone === "function"
+        ) {
+
+            const response = error.context.clone();
+
+            const errorData = await response.json();
+
+            return (
+                errorData.error ||
+                errorData.message ||
+                JSON.stringify(errorData)
+            );
+        }
+
+    } catch (readError) {
+
+        console.error("Could not read Edge Function error:", readError);
+
+    }
+
+    return error.message || "Please try again.";
+}
+
+
+// 13. CHECKOUT WITH PAYSTACK
 
 function setupCheckout() {
 
@@ -467,9 +492,7 @@ function setupCheckout() {
     checkoutButton.addEventListener("click", async function () {
 
         if (cart.length === 0) {
-
             alert("Your shopping cart is empty!");
-
             return;
         }
 
@@ -481,11 +504,8 @@ function setupCheckout() {
             if (error) throw error;
 
             if (!session) {
-
                 alert("Please log in before checkout.");
-
                 window.location.href = "login.html";
-
                 return;
             }
 
@@ -499,10 +519,8 @@ function setupCheckout() {
 
             console.error("Checkout error:", error);
 
-            alert("Unable to open checkout.");
-
+            alert("Unable to open checkout. Please try again.");
         }
-
     });
 
 
@@ -513,9 +531,7 @@ function setupCheckout() {
         event.preventDefault();
 
         if (cart.length === 0) {
-
             message.textContent = "Your shopping cart is empty!";
-
             return;
         }
 
@@ -525,6 +541,8 @@ function setupCheckout() {
         try {
 
             message.textContent = "Checking your login...";
+
+            // CHECK CUSTOMER LOGIN
 
             const { data: { session }, error: authError } =
                 await supabaseClient.auth.getSession();
@@ -539,6 +557,7 @@ function setupCheckout() {
 
                 return;
             }
+
 
             // CUSTOMER DETAILS
 
@@ -556,10 +575,9 @@ function setupCheckout() {
                 document.getElementById("delivery-address").value.trim();
 
             if (!customerName || !phone || !email || !address) {
-
                 throw new Error("Please complete all customer details.");
-
             }
+
 
             // ORDER TOTAL
 
@@ -582,14 +600,13 @@ function setupCheckout() {
             }, 0);
 
             if (!Number.isFinite(total) || total <= 0) {
-
                 throw new Error("Invalid order total.");
-
             }
 
-            message.textContent = "Creating your order...";
 
             // SAVE ORDER IN SUPABASE
+
+            message.textContent = "Creating your order...";
 
             const { data: order, error: orderError } =
                 await supabaseClient
@@ -610,10 +627,9 @@ function setupCheckout() {
             if (orderError) throw orderError;
 
             if (!order || !order.id) {
-
                 throw new Error("Order could not be created.");
-
             }
+
 
             // INITIALIZE PAYSTACK
 
@@ -629,16 +645,26 @@ function setupCheckout() {
                     }
                 );
 
-            if (paymentError) throw paymentError;
+
+            // SHOW THE ACTUAL EDGE FUNCTION ERROR
+
+            if (paymentError) {
+
+                const actualError =
+                    await getPaymentErrorMessage(paymentError);
+
+                throw new Error(actualError);
+            }
 
             if (!payment || !payment.authorization_url) {
 
                 throw new Error(
+                    payment?.error ||
                     payment?.message ||
                     "Paystack did not return a payment link."
                 );
-
             }
+
 
             // REDIRECT TO PAYSTACK
 
@@ -656,15 +682,13 @@ function setupCheckout() {
 
             submitButton.disabled = false;
             submitButton.textContent = "Place Order";
-
         }
 
     });
-
 }
 
 
-// 13. START WEBSITE FUNCTIONS
+// 14. START WEBSITE FUNCTIONS
 
 document.addEventListener("DOMContentLoaded", function () {
 
