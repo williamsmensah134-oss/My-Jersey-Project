@@ -1,6 +1,7 @@
 // ============================================
 // PATHY JERSEY HUB
 // COMPLETE WEBSITE JAVASCRIPT
+// SECURE ORDER CREATION + PAYSTACK
 // ============================================
 
 
@@ -38,7 +39,6 @@ function updateLoginButton(session) {
     const logoutBtn = document.getElementById("logoutBtn");
 
     if (loginBtn) {
-
         if (session) {
             loginBtn.textContent = "✓ Logged In";
             loginBtn.removeAttribute("href");
@@ -61,7 +61,6 @@ function updateLoginButton(session) {
 async function checkLoginStatus() {
 
     try {
-
         const { data, error } =
             await supabaseClient.auth.getSession();
 
@@ -70,9 +69,7 @@ async function checkLoginStatus() {
         updateLoginButton(data.session);
 
     } catch (error) {
-
         console.error("Login status error:", error);
-
         updateLoginButton(null);
     }
 }
@@ -89,11 +86,9 @@ function setupAuthentication() {
 
             updateLoginButton(session);
 
-            // Clear cart when customer logs out.
             if (event === "SIGNED_OUT") {
 
                 cart = [];
-
                 updateCart();
 
                 const checkoutForm =
@@ -121,11 +116,9 @@ function setupLogout() {
 
         event.preventDefault();
 
-        const confirmLogout = confirm(
-            "Are you sure you want to log out?"
-        );
-
-        if (!confirmLogout) return;
+        if (!confirm("Are you sure you want to log out?")) {
+            return;
+        }
 
         logoutBtn.textContent = "Logging out...";
         logoutBtn.style.pointerEvents = "none";
@@ -137,15 +130,10 @@ function setupLogout() {
 
             if (error) throw error;
 
-            // Update buttons immediately.
+            cart = [];
+            updateCart();
             updateLoginButton(null);
 
-            // Clear shopping cart.
-            cart = [];
-
-            updateCart();
-
-            // Hide checkout form.
             const checkoutForm =
                 document.getElementById("checkout-form");
 
@@ -164,10 +152,8 @@ function setupLogout() {
             logoutBtn.textContent = "Logout";
 
         } finally {
-
             logoutBtn.style.pointerEvents = "auto";
         }
-
     });
 }
 
@@ -179,10 +165,7 @@ async function loadProducts() {
     const container =
         document.getElementById("products-container");
 
-    if (!container) {
-        console.error("Products container not found.");
-        return;
-    }
+    if (!container) return;
 
     container.innerHTML = "<p>Loading jerseys...</p>";
 
@@ -212,7 +195,7 @@ async function loadProducts() {
         console.error("Product loading error:", error);
 
         container.innerHTML =
-            "<p>Unable to load jerseys. Please refresh and try again.</p>";
+            "<p>Unable to load jerseys. Please refresh.</p>";
     }
 }
 
@@ -353,9 +336,7 @@ function setupCategories() {
             button.classList.add("active");
 
             displayProducts();
-
         });
-
     });
 }
 
@@ -410,11 +391,12 @@ async function addToCart(button) {
         const price = Number(product.price);
 
         if (!Number.isFinite(price) || price <= 0) {
-            alert("This product has an invalid price.");
+            alert("Invalid product price.");
             return;
         }
 
         cart.push({
+            product_id: String(product.id),
             name: product.name,
             price: price,
             size: size,
@@ -432,7 +414,7 @@ async function addToCart(button) {
 
         console.error("Add to cart error:", error);
 
-        alert("Unable to add jersey to cart. Please try again.");
+        alert("Unable to add jersey to cart.");
     }
 }
 
@@ -452,7 +434,6 @@ function updateCart() {
     if (cart.length === 0) {
 
         cartItems.innerHTML = "<p>Your cart is empty.</p>";
-
         cartTotal.textContent = "0.00";
 
         return;
@@ -514,11 +495,11 @@ function removeFromCart(index) {
 }
 
 
-// 13. READ EDGE FUNCTION ERROR DETAILS
+// 13. READ EDGE FUNCTION ERRORS
 
 async function getPaymentErrorMessage(error) {
 
-    console.error("Paystack initialization error:", error);
+    console.error("Payment error:", error);
 
     try {
 
@@ -529,7 +510,6 @@ async function getPaymentErrorMessage(error) {
         ) {
 
             const response = error.context.clone();
-
             const errorData = await response.json();
 
             return (
@@ -541,15 +521,14 @@ async function getPaymentErrorMessage(error) {
 
     } catch (readError) {
 
-        console.error("Could not read Edge Function error:", readError);
-
+        console.error("Could not read error:", readError);
     }
 
     return error.message || "Please try again.";
 }
 
 
-// 14. CHECKOUT WITH PAYSTACK
+// 14. CHECKOUT WITH SECURE ORDER CREATION
 
 function setupCheckout() {
 
@@ -612,7 +591,7 @@ function setupCheckout() {
 
             console.error("Checkout error:", error);
 
-            alert("Unable to open checkout. Please try again.");
+            alert("Unable to open checkout.");
         }
     });
 
@@ -641,11 +620,8 @@ function setupCheckout() {
             if (authError) throw authError;
 
             if (!session) {
-
                 message.textContent = "Please log in first.";
-
                 window.location.href = "login.html";
-
                 return;
             }
 
@@ -670,56 +646,58 @@ function setupCheckout() {
             }
 
 
-            // ORDER TOTAL
+            // SEND PRODUCT IDS AND QUANTITIES
+            // THE SERVER WILL CALCULATE THE REAL TOTAL.
 
-            const total = cart.reduce(function (sum, item) {
+            const secureItems = cart.map(function (item) {
+                return {
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    size: item.size,
+                    customName: item.customName,
+                    customNumber: item.customNumber,
+                    teamName: item.teamName
+                };
+            });
 
-                const price = Number(item.price);
-                const quantity = Number(item.quantity);
+            message.textContent = "Creating your secure order...";
 
-                if (
-                    !Number.isFinite(price) ||
-                    !Number.isInteger(quantity) ||
-                    price <= 0 ||
-                    quantity < 1
-                ) {
-                    throw new Error("Invalid product information in cart.");
-                }
 
-                return sum + price * quantity;
+            // CREATE ORDER USING SUPABASE EDGE FUNCTION
 
-            }, 0);
+            const { data: orderResult, error: orderError } =
+                await supabaseClient.functions.invoke(
+                    "create-order",
+                    {
+                        body: {
+                            customer_name: customerName,
+                            phone: phone,
+                            email: email,
+                            delivery_address: address,
+                            items: secureItems
+                        }
+                    }
+                );
 
-            if (!Number.isFinite(total) || total <= 0) {
-                throw new Error("Invalid order total.");
+            if (orderError) {
+                const actualError =
+                    await getPaymentErrorMessage(orderError);
+
+                throw new Error(actualError);
             }
 
-
-            // SAVE ORDER IN SUPABASE
-
-            message.textContent = "Creating your order...";
-
-            const { data: order, error: orderError } =
-                await supabaseClient
-                    .from("orders")
-                    .insert([{
-                        user_id: session.user.id,
-                        customer_name: customerName,
-                        phone: phone,
-                        email: email,
-                        delivery_address: address,
-                        items: cart,
-                        total: total,
-                        status: "pending"
-                    }])
-                    .select("id")
-                    .single();
-
-            if (orderError) throw orderError;
-
-            if (!order || !order.id) {
-                throw new Error("Order could not be created.");
+            if (
+                !orderResult ||
+                !orderResult.success ||
+                !orderResult.order ||
+                !orderResult.order.id
+            ) {
+                throw new Error(
+                    orderResult?.error || "Unable to create your order."
+                );
             }
+
+            const orderId = orderResult.order.id;
 
 
             // INITIALIZE PAYSTACK
@@ -731,11 +709,10 @@ function setupCheckout() {
                     "initialize-payment",
                     {
                         body: {
-                            order_id: order.id
+                            order_id: orderId
                         }
                     }
                 );
-
 
             if (paymentError) {
 
@@ -746,10 +723,8 @@ function setupCheckout() {
             }
 
             if (!payment || !payment.authorization_url) {
-
                 throw new Error(
                     payment?.error ||
-                    payment?.message ||
                     "Paystack did not return a payment link."
                 );
             }
@@ -763,7 +738,7 @@ function setupCheckout() {
 
         } catch (error) {
 
-            console.error("Payment error:", error);
+            console.error("Checkout error:", error);
 
             message.textContent =
                 "Payment error: " +
