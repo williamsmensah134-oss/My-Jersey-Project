@@ -13,32 +13,53 @@ const message = document.getElementById("message");
 
 let isSignup = false;
 
+// Automatically redirect customers who are already logged in
+async function checkExistingSession() {
+
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (!error && data.session) {
+        window.location.replace("index.html");
+    }
+}
+
+checkExistingSession();
+
+
 // Switch between Login and Sign Up
 switchMode.addEventListener("click", function () {
 
     isSignup = !isSignup;
 
     if (isSignup) {
+
         heading.textContent = "Create Your Account";
+
         fullName.style.display = "block";
         fullName.required = true;
 
         submitBtn.textContent = "Create Account";
+
         switchText.textContent = "Already have an account?";
         switchMode.textContent = "Login";
 
     } else {
+
         heading.textContent = "Welcome Back!";
+
         fullName.style.display = "none";
         fullName.required = false;
 
         submitBtn.textContent = "Login";
+
         switchText.textContent = "Don't have an account?";
         switchMode.textContent = "Sign Up";
     }
 
     message.textContent = "";
 });
+
 
 // Register or Login
 authForm.addEventListener("submit", async function (event) {
@@ -57,8 +78,14 @@ authForm.addEventListener("submit", async function (event) {
 
         if (isSignup) {
 
+            if (!name) {
+                throw new Error("Please enter your full name.");
+            }
+
             if (userPassword.length < 8) {
-                throw new Error("Password must be at least 8 characters.");
+                throw new Error(
+                    "Password must be at least 8 characters."
+                );
             }
 
             const { data, error } =
@@ -70,7 +97,9 @@ authForm.addEventListener("submit", async function (event) {
                     options: {
                         data: {
                             full_name: name
-                        }
+                        },
+                        emailRedirectTo:
+                            window.location.origin + "/index.html"
                     }
 
                 });
@@ -78,14 +107,22 @@ authForm.addEventListener("submit", async function (event) {
             if (error) throw error;
 
             if (data.session) {
-                message.textContent =
-                    "Account created successfully! You can now log in.";
-            } else {
-                message.textContent =
-                    "Registration successful! Check your email to verify your account.";
-            }
 
-            authForm.reset();
+                message.textContent =
+                    "Account created successfully! Opening shop...";
+
+                window.location.replace("index.html");
+
+                return;
+
+            } else {
+
+                message.textContent =
+                    "Registration successful! Please verify your email before logging in.";
+
+                authForm.reset();
+
+            }
 
         } else {
 
@@ -99,9 +136,16 @@ authForm.addEventListener("submit", async function (event) {
 
             if (error) throw error;
 
-           message.textContent = "Login successful!";
+            if (!data.session) {
+                throw new Error("Login session could not be created.");
+            }
 
-window.location.href = "dashboard.html";
+            message.textContent =
+                "Login successful! Opening shop...";
+
+            window.location.replace("index.html");
+
+            return;
         }
 
     } catch (error) {
