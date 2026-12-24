@@ -30,22 +30,28 @@ function formatPrice(price) {
 }
 
 
-// 3. LOGIN BUTTON
+// 3. LOGIN AND LOGOUT BUTTONS
 
 function updateLoginButton(session) {
 
     const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
 
-    if (!loginBtn) return;
+    if (loginBtn) {
 
-    if (session) {
-        loginBtn.textContent = "✓ Logged In";
-        loginBtn.removeAttribute("href");
-        loginBtn.style.cursor = "default";
-    } else {
-        loginBtn.textContent = "Login";
-        loginBtn.href = "login.html";
-        loginBtn.style.cursor = "pointer";
+        if (session) {
+            loginBtn.textContent = "✓ Logged In";
+            loginBtn.removeAttribute("href");
+            loginBtn.style.cursor = "default";
+        } else {
+            loginBtn.textContent = "Login";
+            loginBtn.href = "login.html";
+            loginBtn.style.cursor = "pointer";
+        }
+    }
+
+    if (logoutBtn) {
+        logoutBtn.style.display = session ? "inline-block" : "none";
     }
 }
 
@@ -55,6 +61,7 @@ function updateLoginButton(session) {
 async function checkLoginStatus() {
 
     try {
+
         const { data, error } =
             await supabaseClient.auth.getSession();
 
@@ -63,7 +70,9 @@ async function checkLoginStatus() {
         updateLoginButton(data.session);
 
     } catch (error) {
+
         console.error("Login status error:", error);
+
         updateLoginButton(null);
     }
 }
@@ -77,13 +86,93 @@ function setupAuthentication() {
 
     supabaseClient.auth.onAuthStateChange(
         function (event, session) {
+
             updateLoginButton(session);
+
+            // Clear cart when customer logs out.
+            if (event === "SIGNED_OUT") {
+
+                cart = [];
+
+                updateCart();
+
+                const checkoutForm =
+                    document.getElementById("checkout-form");
+
+                if (checkoutForm) {
+                    checkoutForm.style.display = "none";
+                }
+            }
         }
     );
 }
 
 
-// 6. LOAD PRODUCTS FROM SUPABASE
+// 6. LOGOUT FUNCTIONALITY
+
+function setupLogout() {
+
+    const logoutBtn =
+        document.getElementById("logoutBtn");
+
+    if (!logoutBtn) return;
+
+    logoutBtn.addEventListener("click", async function (event) {
+
+        event.preventDefault();
+
+        const confirmLogout = confirm(
+            "Are you sure you want to log out?"
+        );
+
+        if (!confirmLogout) return;
+
+        logoutBtn.textContent = "Logging out...";
+        logoutBtn.style.pointerEvents = "none";
+
+        try {
+
+            const { error } =
+                await supabaseClient.auth.signOut();
+
+            if (error) throw error;
+
+            // Update buttons immediately.
+            updateLoginButton(null);
+
+            // Clear shopping cart.
+            cart = [];
+
+            updateCart();
+
+            // Hide checkout form.
+            const checkoutForm =
+                document.getElementById("checkout-form");
+
+            if (checkoutForm) {
+                checkoutForm.style.display = "none";
+            }
+
+            alert("You have successfully logged out!");
+
+        } catch (error) {
+
+            console.error("Logout error:", error);
+
+            alert("Unable to log out. Please try again.");
+
+            logoutBtn.textContent = "Logout";
+
+        } finally {
+
+            logoutBtn.style.pointerEvents = "auto";
+        }
+
+    });
+}
+
+
+// 7. LOAD PRODUCTS FROM SUPABASE
 
 async function loadProducts() {
 
@@ -128,7 +217,7 @@ async function loadProducts() {
 }
 
 
-// 7. DISPLAY PRODUCTS
+// 8. DISPLAY PRODUCTS
 
 function displayProducts() {
 
@@ -243,7 +332,7 @@ function displayProducts() {
 }
 
 
-// 8. PRODUCT CATEGORIES
+// 9. PRODUCT CATEGORIES
 
 function setupCategories() {
 
@@ -257,6 +346,12 @@ function setupCategories() {
             selectedCategory =
                 button.getAttribute("data-category");
 
+            categoryButtons.forEach(function (categoryButton) {
+                categoryButton.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
             displayProducts();
 
         });
@@ -265,7 +360,7 @@ function setupCategories() {
 }
 
 
-// 9. ADD PRODUCTS TO CART
+// 10. ADD PRODUCTS TO CART
 
 async function addToCart(button) {
 
@@ -342,7 +437,7 @@ async function addToCart(button) {
 }
 
 
-// 10. UPDATE SHOPPING CART
+// 11. UPDATE SHOPPING CART
 
 function updateCart() {
 
@@ -358,7 +453,6 @@ function updateCart() {
 
         cartItems.innerHTML = "<p>Your cart is empty.</p>";
 
-        // Avoid duplicate GH₵ if the HTML already contains the currency.
         cartTotal.textContent = "0.00";
 
         return;
@@ -402,12 +496,11 @@ function updateCart() {
 
     }).join("");
 
-    // HTML already supplies the GH₵ label.
     cartTotal.textContent = total.toFixed(2);
 }
 
 
-// 11. REMOVE PRODUCT FROM CART
+// 12. REMOVE PRODUCT FROM CART
 
 function removeFromCart(index) {
 
@@ -421,7 +514,7 @@ function removeFromCart(index) {
 }
 
 
-// 12. READ EDGE FUNCTION ERROR DETAILS
+// 13. READ EDGE FUNCTION ERROR DETAILS
 
 async function getPaymentErrorMessage(error) {
 
@@ -456,7 +549,7 @@ async function getPaymentErrorMessage(error) {
 }
 
 
-// 13. CHECKOUT WITH PAYSTACK
+// 14. CHECKOUT WITH PAYSTACK
 
 function setupCheckout() {
 
@@ -541,8 +634,6 @@ function setupCheckout() {
         try {
 
             message.textContent = "Checking your login...";
-
-            // CHECK CUSTOMER LOGIN
 
             const { data: { session }, error: authError } =
                 await supabaseClient.auth.getSession();
@@ -646,8 +737,6 @@ function setupCheckout() {
                 );
 
 
-            // SHOW THE ACTUAL EDGE FUNCTION ERROR
-
             if (paymentError) {
 
                 const actualError =
@@ -688,7 +777,7 @@ function setupCheckout() {
 }
 
 
-// 14. START WEBSITE FUNCTIONS
+// 15. START WEBSITE FUNCTIONS
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -697,6 +786,8 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCart();
 
     setupAuthentication();
+
+    setupLogout();
 
     setupCheckout();
 
