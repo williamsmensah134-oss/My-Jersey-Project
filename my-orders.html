@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>My Orders - Pathy Jersey Hub</title>
 
     <style>
@@ -50,15 +51,51 @@
             margin: 20px 0;
         }
 
-        .status {
+        .order h3 {
             color: gold;
+        }
+
+        .status {
             font-weight: bold;
             text-transform: uppercase;
+        }
+
+        .paid {
+            color: #22c55e;
+        }
+
+        .pending {
+            color: orange;
+        }
+
+        .other {
+            color: gold;
+        }
+
+        .order li {
+            margin: 10px 0;
+            line-height: 1.5;
         }
 
         .message {
             color: #ddd;
             margin-top: 25px;
+        }
+
+        .total {
+            color: #22c55e;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 12px;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
         }
     </style>
 </head>
@@ -83,90 +120,177 @@
     <script src="supabase.js"></script>
 
     <script>
+
         async function loadMyOrders() {
+
             const container =
                 document.getElementById("orders-container");
 
-            const { data: { session }, error: authError } =
-                await supabaseClient.auth.getSession();
+            container.textContent = "Loading your orders...";
 
-            if (authError) {
-                container.textContent = "Unable to verify your login.";
-                return;
-            }
+            try {
 
-            if (!session) {
-                window.location.href = "login.html";
-                return;
-            }
+                const {
+                    data: { session },
+                    error: authError
+                } = await supabaseClient.auth.getSession();
 
-            const { data: orders, error } = await supabaseClient
-                .from("orders")
-                .select("*")
-                .eq("user_id", session.user.id)
-                .order("created_at", { ascending: false });
+                if (authError) {
+                    throw authError;
+                }
 
-            if (error) {
-                container.textContent =
-                    "Unable to load your orders: " + error.message;
-                return;
-            }
+                if (!session) {
+                    window.location.href = "login.html";
+                    return;
+                }
 
-            if (!orders || orders.length === 0) {
-                container.textContent =
-                    "You have not placed any orders yet.";
-                return;
-            }
+                const {
+                    data: orders,
+                    error
+                } = await supabaseClient
+                    .from("orders")
+                    .select("*")
+                    .eq("user_id", session.user.id)
+                    .order("created_at", {
+                        ascending: false
+                    });
 
-            container.innerHTML = "";
+                if (error) {
+                    throw error;
+                }
 
-            orders.forEach(order => {
-                const card = document.createElement("div");
-                card.className = "order";
+                container.replaceChildren();
 
-                const title = document.createElement("h3");
-                title.textContent = "Order #" + order.id.slice(0, 8);
+                if (!orders || orders.length === 0) {
+                    container.textContent =
+                        "You have not placed any orders yet.";
+                    return;
+                }
 
-                const date = document.createElement("p");
-                date.textContent =
-                    "Date: " + new Date(order.created_at).toLocaleString();
+                orders.forEach(order => {
 
-                const status = document.createElement("p");
-                status.className = "status";
-                status.textContent = "Status: " + order.status;
+                    const card = document.createElement("div");
+                    card.className = "order";
 
-                const total = document.createElement("p");
-                total.textContent =
-                    "Total: GH₵" + Number(order.total).toFixed(2);
+                    const title = document.createElement("h3");
+                    title.textContent =
+                        "Order #" + String(order.id).slice(0, 8);
 
-                const itemsHeading = document.createElement("h4");
-                itemsHeading.textContent = "Jerseys ordered:";
+                    const date = document.createElement("p");
 
-                const itemsList = document.createElement("ul");
+                    const orderDate = new Date(order.created_at);
 
-                (order.items || []).forEach(item => {
-                    const li = document.createElement("li");
-                    li.textContent =
-                        item.name + " | Size: " + item.size +
-                        " | Quantity: " + item.quantity;
+                    date.textContent =
+                        "Date: " +
+                        (Number.isNaN(orderDate.getTime())
+                            ? "Unavailable"
+                            : orderDate.toLocaleString());
 
-                    itemsList.appendChild(li);
+                    const status = document.createElement("p");
+                    status.className = "status";
+
+                    const orderStatus =
+                        String(order.status || "unknown").toLowerCase();
+
+                    status.textContent =
+                        "Payment / Order Status: " + orderStatus;
+
+                    if (orderStatus === "paid") {
+                        status.classList.add("paid");
+                    } else if (orderStatus === "pending") {
+                        status.classList.add("pending");
+                    } else {
+                        status.classList.add("other");
+                    }
+
+                    const paymentMethod = document.createElement("p");
+
+                    paymentMethod.textContent =
+                        "Payment Method: " +
+                        (order.payment_method || "Not recorded");
+
+                    const total = document.createElement("p");
+                    total.className = "total";
+
+                    const amount = Number(order.total);
+
+                    total.textContent =
+                        "Total: GH₵" +
+                        (Number.isFinite(amount)
+                            ? amount.toFixed(2)
+                            : "0.00");
+
+                    const itemsHeading =
+                        document.createElement("h4");
+
+                    itemsHeading.textContent =
+                        "Jerseys Ordered:";
+
+                    const itemsList = document.createElement("ul");
+
+                    const items = Array.isArray(order.items)
+                        ? order.items
+                        : [];
+
+                    if (items.length === 0) {
+
+                        const li = document.createElement("li");
+
+                        li.textContent =
+                            "No item details available.";
+
+                        itemsList.appendChild(li);
+
+                    } else {
+
+                        items.forEach(item => {
+
+                            const li = document.createElement("li");
+
+                            li.textContent =
+                                (item.name || "Jersey") +
+                                " | Size: " +
+                                (item.size || "Not specified") +
+                                " | Quantity: " +
+                                (item.quantity ?? 1);
+
+                            itemsList.appendChild(li);
+
+                        });
+
+                    }
+
+                    card.append(
+                        title,
+                        date,
+                        status,
+                        paymentMethod,
+                        total,
+                        itemsHeading,
+                        itemsList
+                    );
+
+                    container.appendChild(card);
+
                 });
 
-                card.append(
-                    title,
-                    date,
-                    status,
-                    total,
-                    itemsHeading,
-                    itemsList
-                );
+            } catch (error) {
 
-                container.appendChild(card);
-            });
+                console.error("My Orders Error:", error);
+
+                container.textContent =
+                    "Unable to load your orders: " +
+                    error.message;
+
+            }
+
         }
 
-        document.addEventListener("DOMContentLoaded", loadMyOrders);
+        document.addEventListener(
+            "DOMContentLoaded",
+            loadMyOrders
+        );
+
     </script>
 
 </body>
